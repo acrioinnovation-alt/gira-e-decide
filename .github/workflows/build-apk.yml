@@ -82,7 +82,7 @@ jobs:
           import re
           p=Path('android/app/src/main/AndroidManifest.xml')
           s=p.read_text()
-          s,n1=re.subn(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          s,n1=re.subn(r'<application\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
           if n1 != 1:
               raise SystemExit('Não foi possível localizar a tag application no AndroidManifest.xml')
           p.write_text(s)
