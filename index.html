@@ -396,7 +396,7 @@ function openSettings(){$("settingsModal").classList.add("open");beep(500,.08)}
 function closeSettings(){$("settingsModal").classList.remove("open")}
 function openCustomModal(){$("customWheelModal").classList.add("open");$("customWheelStatus").textContent="";beep(560,.08)}
 function closeCustomModal(){$("customWheelModal").classList.remove("open")}
-$("spin").onclick=spin;$("backResult").onclick=()=>{$("result").classList.remove("show")};$("openSettings").onclick=openSettings;$("openCustomWheel").onclick=openCustomModal;$("closeCustomWheel").onclick=closeCustomModal;$("cancelCustomWheel").onclick=closeCustomModal;$("customWheelModal").addEventListener("click",e=>{if(e.target===$("customWheelModal"))closeCustomModal()});$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
+$("spin").onclick=spin;$("backResult").onclick=()=>{$("result").classList.remove("show");if(bestMode){bestMode=false;current=bestOriginalOptions.slice();draw();$("chosenLabel").textContent=words[lang].chosen}};$("openSettings").onclick=openSettings;$("openCustomWheel").onclick=openCustomModal;$("closeCustomWheel").onclick=closeCustomModal;$("cancelCustomWheel").onclick=closeCustomModal;$("customWheelModal").addEventListener("click",e=>{if(e.target===$("customWheelModal"))closeCustomModal()});$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
 $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings()});
 $("apply").onclick=()=>{const values=$("options").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);if(setOptions(values)){if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}$("wheelOptionsEditor").style.display="none";renderCustomWheels();beep(620)}};
 $("reset").onclick=()=>{if(selectedCustomIndex>=0){setOptions(customWheels[selectedCustomIndex].items);$("options").value=current.join("\n")}else if(activePreset>=0){setOptions(presets[activePreset].items[lang]);$("options").value=current.join("\n")}beep(520)};
@@ -441,14 +441,45 @@ function createCustomWheel(){
  });
 }
 function renderCustomWheels(){let root=$("categories");root.querySelectorAll("[data-custom]").forEach(x=>x.remove());customWheels.forEach((w,i)=>{const b=document.createElement("button");b.className="cat";b.dataset.custom=i;const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=w.name;small.textContent=lang==="en"?"Saved custom wheel":lang==="es"?"Ruleta personalizada guardada":"Roleta personalizada salva";b.append(strong,small);b.onclick=()=>{selectedCustomIndex=i;activePreset=-1;setOptions(w.items);$("options").value=w.items.join("\n");$("customWheelNameMain").value=w.name;openWheelScreen(w.name);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active")};root.appendChild(b)})}
-function startBestOfThree(){rewardTestGate(()=>{bestMode=true;bestWins={};bestRound=0;runBestRound()})}
-function runBestRound(){bestRound++;if(bestRound>3){const ranked=Object.entries(bestWins).sort((a,b)=>b[1]-a[1]);if(ranked.length>1&&ranked[0][1]===ranked[1][1]){bestRound=4;alert((lang==="en"?"Tie! A tiebreaker spin will decide.":lang==="es"?"¡Empate! Una ronda de desempate decidirá.":"Empate! Uma rodada de desempate vai decidir."));runBestTiebreak();return}finishBest();return}const picked=current[Math.floor(Math.random()*current.length)];bestWins[picked]=(bestWins[picked]||0)+1;alert(extraLabels[lang].round+" "+bestRound+": "+picked);runBestRound()}
-function runBestTiebreak(){const picked=current[Math.floor(Math.random()*current.length)];bestWins[picked]=(bestWins[picked]||0)+1;finishBest()}
-function finishBest(){
- bestMode=false;const sorted=Object.entries(bestWins).sort((a,b)=>b[1]-a[1]),score=sorted.map(([name,w])=>name+": "+w).join("\n"),champ=sorted[0]?.[0]||"—";
- $("winner").textContent=champ+" · "+extraLabels[lang].bestDone;lastWinner=champ+"\n"+score;
- const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);lastWinnerIcon=food?food.symbol:"🏆";
- $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";$("result").classList.add("show");alert(extraLabels[lang].bestDone+"\n"+score);
+let bestOriginalOptions=[],bestFirstResult="";
+function startBestOfThree(){
+ if(!lastWinner||!current.includes(lastWinner)){
+  alert(lang==="en"?"Spin the wheel first, then choose Best of Three.":lang==="es"?"Primero gira la ruleta y luego elige Mejor de Tres.":"Gire a roleta primeiro e depois escolha Melhor de Três.");
+  return;
+ }
+ bestOriginalOptions=current.slice();bestFirstResult=lastWinner;
+ rewardTestGate(()=>{
+  bestMode=true;$("result").classList.remove("show");
+  $("chosenLabel").textContent=lang==="en"?"Best of Three · round 2 of 3":lang==="es"?"Mejor de Tres · ronda 2 de 3":"Melhor de Três · rodada 2 de 3";
+  spinBestRound(bestOriginalOptions,secondResult=>{
+   const finalists=[bestFirstResult,secondResult].filter((v,i,a)=>a.indexOf(v)===i);
+   if(finalists.length===1){finalizeBest(finalists[0],finalists);return}
+   $("chosenLabel").textContent=lang==="en"?"Best of Three · final round":lang==="es"?"Mejor de Tres · ronda final":"Melhor de Três · rodada final";
+   spinBestRound(finalists,champ=>finalizeBest(champ,finalists));
+  });
+ });
+}
+function spinBestRound(items,onComplete){
+ current=items.slice();draw();busy=true;$("spin").disabled=true;$("result").classList.remove("show");
+ const winnerIndex=Math.floor(Math.random()*current.length),slice=360/current.length,target=360-(winnerIndex*slice+slice/2);
+ rotation+=1800+target-(rotation%360);canvas.style.transition="transform 4s cubic-bezier(.12,.72,.12,1)";canvas.style.transform="rotate("+rotation+"deg)";playSpinSequence();
+ setTimeout(()=>{
+  const picked=current[winnerIndex];lastWinner=picked;roundCount++;
+  const cfg=((itemStore()[itemStoreKey()]||{})[picked]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
+  lastWinnerIcon=food?food.symbol:"🎉";busy=false;$("spin").disabled=false;
+  if(typeof onComplete==="function")onComplete(picked);
+ },4100);
+}
+function finalizeBest(champ,finalists){
+ current=finalists.slice();draw();
+ $("winner").textContent=champ+" · "+(lang==="en"?"WINNER":lang==="es"?"GANADOR":"VENCEDOR");
+ lastWinner=champ;
+ const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
+ lastWinnerIcon=food?food.symbol:"🏆";
+ $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
+ $("winnerCaption").textContent=lang==="en"?"Final winner between "+finalists.join(" and "):lang==="es"?"Ganador final entre "+finalists.join(" y "):"Vencedor final entre "+finalists.join(" e ");
+ $("chosenLabel").textContent=lang==="en"?"Best of Three · final result":lang==="es"?"Mejor de Tres · resultado final":"Melhor de Três · resultado final";
+ $("result").classList.add("show");bestMode=true;
 }
 $("createWheel").onclick=createCustomWheel;
 $("bestOfThree").onclick=startBestOfThree;
