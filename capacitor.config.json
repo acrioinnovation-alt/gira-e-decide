@@ -1,9 +1,6 @@
 {
   "appId": "com.acrioinnovation.giraedecide",
   "appName": "Gira e Decide",
-  "webDir": ".",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
 }
