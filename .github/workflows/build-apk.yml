@@ -7,6 +7,7 @@ on:
     paths:
       - 'index.html'
       - 'manifest.webmanifest'
+      - 'icon.svg'
       - 'package.json'
       - 'package-lock.json'
       - 'capacitor.config.json'
@@ -35,7 +36,7 @@ jobs:
       - name: Preparar e validar arquivos web
         run: |
           mkdir -p www
-          cp index.html manifest.webmanifest www/
+          cp index.html manifest.webmanifest icon.svg www/
           test -s www/index.html
           test -s www/manifest.webmanifest
           echo "Arquivos web preparados."
