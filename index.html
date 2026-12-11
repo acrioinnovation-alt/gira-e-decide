@@ -102,6 +102,7 @@ const soundCatalog=[
 {id:"chimes",name:["Carrilhão","Wind chimes","Carillón"],desc:["Notas suaves e delicadas.","Soft, delicate chime notes.","Notas suaves y delicadas."]},
 {id:"applause",name:["Aplausos","Applause","Aplausos"],desc:["Uma pequena salva de palmas.","A short burst of clapping.","Una breve salva de aplausos."]},
 {id:"sci-fi",name:["Espacial","Sci-fi","Espacial"],desc:["Efeitos futuristas e deslizantes.","Futuristic, sweeping effects.","Efectos futuristas y deslizantes."]}
+];
 let soundStyle=localStorage.getItem("giraSoundStyle")||"classic";
 let unlockedSounds=readStored("giraUnlockedSounds",["classic","suspense","fun"]);if(!Array.isArray(unlockedSounds))unlockedSounds=["classic","suspense","fun"];
 function audioReady(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
