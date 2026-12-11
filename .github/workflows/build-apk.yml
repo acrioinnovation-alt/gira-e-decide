@@ -32,6 +32,10 @@ jobs:
           node-version: '20'
       - name: Instalar dependências
         run: npm install
+      - name: Preparar arquivos do aplicativo
+        run: |
+          mkdir -p www
+          cp index.html manifest.webmanifest www/
       - name: Criar projeto Android
         run: npx cap add android
       - name: Sincronizar aplicativo
