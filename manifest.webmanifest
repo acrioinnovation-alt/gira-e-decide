@@ -1,11 +1,11 @@
 {
   "name": "Gira e Decide",
-  "short_name": "Gira e Decide",
-  "description": "Gire, descubra e compartilhe.",
+  "short_name": "Gira & Decide",
+  "description": "Gire, descubra e divirta-se.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1230",
-  "theme_color": "#101b3d",
+  "background_color": "#08132f",
+  "theme_color": "#10245a",
   "lang": "pt-BR",
-  "icons": []
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
