@@ -90,8 +90,15 @@ const soundCatalog=[
 {id:"electro",name:["Eletrônico","Electronic","Electrónico"],desc:["Pulsos digitais modernos.","Modern digital pulses.","Pulsos digitales modernos."]},
 {id:"countdown",name:["Contagem regressiva","Countdown","Cuenta regresiva"],desc:["Contagem sonora.","Sonic countdown.","Cuenta sonora."]},
 {id:"tv",name:["Programa de TV","TV show","Programa de TV"],desc:["Vinheta divertida.","Playful TV-show sting.","Sintonía divertida."]},
-{id:"epic",name:["Vitória épica","Epic victory","Victoria épica"],desc:["Final triunfante.","Triumphant fanfare.","Fanfarria triunfal."]}
-];
+{id:"epic",name:["Vitória épica","Epic victory","Victoria épica"],desc:["Final triunfante.","Triumphant fanfare.","Fanfarria triunfal."]},
+{id:"bells",name:["Sininhos","Bells","Campanillas"],desc:["Toques cristalinos de sinos.","Bright, crystalline bell tones.","Tonos cristalinos de campanas."]},
+{id:"whistle",name:["Apito","Whistle","Silbato"],desc:["Assobios agudos e rápidos.","Sharp, playful whistle notes.","Silbidos agudos y rápidos."]},
+{id:"bubbles",name:["Bolhas","Bubbles","Burbujas"],desc:["Sons borbulhantes e leves.","Light, bubbling liquid sounds.","Sonidos ligeros y burbujeantes."]},
+{id:"arcade",name:["Fliperama","Arcade","Máquina recreativa"],desc:["Efeitos retrô de videogame.","Retro video-game effects.","Efectos retro de videojuego."]},
+{id:"wood",name:["Blocos de madeira","Wood blocks","Bloques de madera"],desc:["Batidas secas e ritmadas.","Dry, rhythmic wooden knocks.","Golpes secos y rítmicos de madera."]},
+{id:"chimes",name:["Carrilhão","Wind chimes","Carillón"],desc:["Notas suaves e delicadas.","Soft, delicate chime notes.","Notas suaves y delicadas."]},
+{id:"applause",name:["Aplausos","Applause","Aplausos"],desc:["Uma pequena salva de palmas.","A short burst of clapping.","Una breve salva de aplausos."]},
+{id:"sci-fi",name:["Espacial","Sci-fi","Espacial"],desc:["Efeitos futuristas e deslizantes.","Futuristic, sweeping effects.","Efectos futuristas y deslizantes."]}
 let soundStyle=localStorage.getItem("giraSoundStyle")||"classic";
 let unlockedSounds=JSON.parse(localStorage.getItem("giraUnlockedSounds")||'["classic","suspense","fun"]');
 function audioReady(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
@@ -111,6 +118,14 @@ function playSoundPattern(id,offset=0,preview=false){
  if(id==="countdown"){[880,740,587,440,330].forEach((n,i)=>{tone(n,.20,offset+i*.32,"triangle",.14);if(i===4)noiseHit(offset+i*.32,.18,700,.10)});return}
  if(id==="tv"){[523,659,784,1047,1319].forEach((n,i)=>{tone(n,.25,offset+i*.15,"triangle",.13);tone(n*1.25,.20,offset+i*.15+.025,"sine",.055)});return}
  if(id==="epic"){const chord=[392,494,587,784];chord.forEach((n,i)=>{tone(n,preview?1.7:3.3,offset+i*.045,"sawtooth",.055);tone(n*2,preview?1.4:3,offset+i*.045,"sine",.035)});noiseHit(offset+.05,.5,2600,.13);[784,988,1175,1568].forEach((n,i)=>tone(n,.38,offset+.55+i*.17,"sine",.12));return}
+ if(id==="bells"){[1047,1319,1568,2093,1760,1568,2093,2637].forEach((n,i)=>{tone(n,.62,offset+i*.19,"sine",.16);tone(n*2,.42,offset+i*.19+.025,"sine",.035)});return}
+ if(id==="whistle"){[1175,1568,1397,1760,1568,2093].forEach((n,i)=>tone(n,.18,offset+i*.22,"sine",.15));return}
+ if(id==="bubbles"){for(let i=0;i<(preview?7:16);i++){const t=offset+i*(preview?.22:.20),n=330+(i%5)*105;tone(n,.13,t,"sine",.10);tone(n*1.5,.20,t+.035,"sine",.07);tone(n*2,.09,t+.07,"triangle",.035)}return}
+ if(id==="arcade"){const seq=[660,990,1320,880,1175,1760,1320,1980];seq.forEach((n,i)=>{tone(n,.09,offset+i*.14,"square",.12);tone(n/2,.07,offset+i*.14+.025,"sawtooth",.045)});noiseHit(offset+.95,.12,3400,.07);return}
+ if(id==="wood"){const n=preview?9:20;for(let i=0;i<n;i++){const t=offset+i*(preview?.18:.16);tone(185+(i%3)*28,.075,t,"triangle",.22);noiseHit(t,.035,520,.12)}return}
+ if(id==="chimes"){[784,988,1175,1568,1319,1047,1568].forEach((n,i)=>{tone(n,.95,offset+i*.26,"sine",.095);tone(n*2,.7,offset+i*.26+.04,"sine",.025)});return}
+ if(id==="applause"){for(let i=0;i<(preview?12:26);i++){const t=offset+i*(preview?.12:.105)+(Math.random()*.035);noiseHit(t,.075,2600+Math.random()*1800,.13);tone(900+Math.random()*700,.035,t,"triangle",.025)}return}
+ if(id==="sci-fi"){tone(110,preview?1.8:3.1,offset,"sawtooth",.08);for(let i=0;i<9;i++){const t=offset+i*(preview?.19:.18);tone(260+i*95,.24,t,"sine",.085);tone(520+i*140,.13,t+.055,"triangle",.045)}tone(1568,.7,offset+(preview?1.7:2.8),"sawtooth",.07);return}
 }
 function previewWheelSound(id){playSoundPattern(id,0,true)}
 function playSpinSequence(){if(!soundOn||volume<=0)return;playSoundPattern(soundStyle,0,false)}
