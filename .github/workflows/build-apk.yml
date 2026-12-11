@@ -75,6 +75,22 @@ jobs:
           (adaptive/'ic_launcher.xml').write_text(xml)
           (adaptive/'ic_launcher_round.xml').write_text(xml)
           PY
+      - name: Fixar ícone da roleta no manifesto Android
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          s,n1=re.subn(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+          if n1 != 1:
+              raise SystemExit('Não foi possível localizar a tag application no AndroidManifest.xml')
+          p.write_text(s)
+          print('Manifesto Android configurado para usar o ícone Gira e Decide.')
+          PY
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - name: Gerar APK de teste
         working-directory: android
         run: ./gradlew assembleDebug
