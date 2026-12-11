@@ -134,7 +134,7 @@ function playSoundPattern(id,offset=0,preview=false){
   // Camada grave crescente, pulsação de coração e resolução dramática.
   sweep(38,92,duration-.25,offset,"sawtooth",.055);sweep(52,110,duration-.2,offset,"sine",.07);
   const beats=preview?5:8;for(let i=0;i<beats;i++){const t=offset+.18+i*.39;kickHit(t,.42+i*.07);tone(58,.18,t+.12,"sine",.12);}
-  for(let i=0;i<preview?6:11;i++){const t=offset+.35+i*.24;sweep(180+i*24,260+i*31,.18,t,"triangle",.035+i*.004);}
+  for(let i=0;i<(preview?6:11);i++){const t=offset+.35+i*.24;sweep(180+i*24,260+i*31,.18,t,"triangle",.035+i*.004);}
   noiseHit(offset+duration-.42,.34,3600,.12);tone(1047,.48,offset+duration-.18,"sine",.11);return;
  }
  if(id==="fun"){
