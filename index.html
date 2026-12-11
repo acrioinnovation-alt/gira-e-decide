@@ -68,7 +68,7 @@ function closeSettings(){$("settingsModal").classList.remove("open")}
 $("spin").onclick=spin;$("again").onclick=spin;$("openSettings").onclick=openSettings;$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
 $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings()});
 $("apply").onclick=()=>{const values=$("options").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);if(setOptions(values)){if(activePreset>=0)presets[activePreset].items[lang]=values;renderCats();beep(620)}};
-$("reset").onclick=()=>{activePreset=presets.length-1;setOptions(presets[activePreset].items[lang]);renderCats();beep(520)};
+$("reset").onclick=()=>{if(activePreset<0)activePreset=presets.length-1;setOptions(presets[activePreset].items[lang]);renderCats();beep(520)};
 $("share").onclick=async()=>{const msg="Gira e Decide: "+lastWinner+"!";if(navigator.share){try{await navigator.share({title:"Gira e Decide",text:msg})}catch(e){}}else{try{await navigator.clipboard.writeText(msg);alert(words[lang].copied)}catch(e){alert(msg)}}};
 $("language").onchange=e=>{lang=e.target.value;applyLanguage();beep(600)};$("fontSize").oninput=e=>document.documentElement.style.setProperty("--scale",e.target.value);$("soundToggle").onchange=e=>{soundOn=e.target.checked;if(soundOn)beep(660)};$("volume").oninput=e=>volume=Number(e.target.value);
 $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($("volume").value);closeSettings();beep(720);};
