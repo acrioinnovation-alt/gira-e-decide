@@ -104,28 +104,107 @@ let unlockedSounds=JSON.parse(localStorage.getItem("giraUnlockedSounds")||'["cla
 function audioReady(){audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx}
 function tone(freq,dur,when=0,type="sine",peak=.09){if(!soundOn||volume<=0)return;try{const a=audioReady(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume*peak),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.025)}catch(e){}}
 function noiseHit(when=0,dur=.12,cutoff=1400,peak=.16){if(!soundOn||volume<=0)return;try{const a=audioReady(),size=Math.ceil(a.sampleRate*dur),buffer=a.createBuffer(1,size,a.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<size;i++){const fade=1-i/size;data[i]=(Math.random()*2-1)*fade*fade}const src=a.createBufferSource(),filter=a.createBiquadFilter(),gain=a.createGain(),t=a.currentTime+when;src.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(cutoff,t);gain.gain.setValueAtTime(Math.max(.0001,volume*peak),t);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(filter);filter.connect(gain);gain.connect(a.destination);src.start(t);src.stop(t+dur)}catch(e){}}
-function drumHit(when=0,power=1){tone(105,.22,when,"sine",.24*power);tone(58,.18,when,"triangle",.15*power);noiseHit(when,.075,850,.20*power)}
-function suspenseHit(when=0,power=1){tone(48,.34,when,"sine",.22*power);noiseHit(when,.11,190,.11*power);tone(82,.22,when+.10,"sine",.13*power)}
+function sweep(freq1,freq2,dur,when=0,type="sine",peak=.1){
+ if(!soundOn||volume<=0)return;try{const a=audioReady(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(Math.max(1,freq1),t);o.frequency.exponentialRampToValueAtTime(Math.max(1,freq2),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume*peak),t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}
+}
+function bellHit(freq,when=0,dur=.75,peak=.12){
+ tone(freq,dur,when,"sine",peak);tone(freq*2.756,dur*.48,when+.006,"sine",peak*.22);tone(freq*5.4,dur*.22,when+.012,"sine",peak*.07);
+}
+function kickHit(when=0,power=1){
+ sweep(125,43,.19,when,"sine",.28*power);noiseHit(when,.035,1800,.045*power);
+}
+function snareHit(when=0,power=1){
+ noiseHit(when,.19,7200,.24*power);tone(185,.13,when,"triangle",.11*power);tone(120,.09,when+.012,"sine",.08*power);
+}
+function woodHit(when=0,power=1){
+ noiseHit(when,.025,1800,.16*power);tone(420,.045,when,"triangle",.17*power);tone(690,.025,when+.004,"sine",.045*power);
+}
+function rouletteTick(when=0,power=1){
+ noiseHit(when,.018,5200,.12*power);tone(2450,.022,when,"square",.07*power);tone(1180,.035,when+.008,"triangle",.045*power);
+}
 function playSoundPattern(id,offset=0,preview=false){
  if(!soundOn||volume<=0)return;
- const gap=preview?.27:.16,scale=preview?1:.92;
- if(id==="drum"){const beats=preview?12:20;for(let i=0;i<beats;i++){const t=offset+i*(preview?.13:.18);drumHit(t,scale*(.65+i/beats*.55));if(i%4===3)noiseHit(t+.055,.12,420,.10)}return}
- if(id==="suspense"){tone(42,preview?2.5:4.1,offset,"sawtooth",.11);tone(63,preview?2.3:3.8,offset,"sine",.09);const n=preview?7:15;for(let i=0;i<n;i++){const t=offset+i*(preview?.28:.24);tone(130+i*23,.22,t,"triangle",.045+i*.003);if(i%3===2)suspenseHit(t+.08,.75+i*.025)}tone(880,.55,offset+(preview?1.95:3.55),"sine",.12);noiseHit(offset+(preview?1.95:3.55),.42,2200,.18);return}
- if(id==="classic"){const n=preview?8:22;for(let i=0;i<n;i++){const t=offset+i*(preview?.16:.17)+(i*i*.0018),freq=780-i*(preview?55:24);tone(Math.max(150,freq),.055,t,"square",.12)}return}
- if(id==="fun"){const notes=[523,659,784,1047,784,988,1175,1319];notes.forEach((n,i)=>{tone(n,.13,offset+i*gap,"sine",.13);tone(n*2,.07,offset+i*gap+.04,"triangle",.045)});return}
- if(id==="casino"){[784,988,1175,1568,1175,1568,1976].forEach((n,i)=>{tone(n,.34,offset+i*.18,"sine",.12);tone(n*1.5,.22,offset+i*.18+.035,"triangle",.045)});return}
- if(id==="electro"){for(let i=0;i<(preview?8:20);i++){const t=offset+i*(preview?.16:.18),n=[110,220,330,440][i%4];tone(n,.12,t,"square",.12);tone(n*2,.08,t+.045,"sawtooth",.045)}return}
- if(id==="countdown"){[880,740,587,440,330].forEach((n,i)=>{tone(n,.20,offset+i*.32,"triangle",.14);if(i===4)noiseHit(offset+i*.32,.18,700,.10)});return}
- if(id==="tv"){[523,659,784,1047,1319].forEach((n,i)=>{tone(n,.25,offset+i*.15,"triangle",.13);tone(n*1.25,.20,offset+i*.15+.025,"sine",.055)});return}
- if(id==="epic"){const chord=[392,494,587,784];chord.forEach((n,i)=>{tone(n,preview?1.7:3.3,offset+i*.045,"sawtooth",.055);tone(n*2,preview?1.4:3,offset+i*.045,"sine",.035)});noiseHit(offset+.05,.5,2600,.13);[784,988,1175,1568].forEach((n,i)=>tone(n,.38,offset+.55+i*.17,"sine",.12));return}
- if(id==="bells"){[1047,1319,1568,2093,1760,1568,2093,2637].forEach((n,i)=>{tone(n,.62,offset+i*.19,"sine",.16);tone(n*2,.42,offset+i*.19+.025,"sine",.035)});return}
- if(id==="whistle"){[1175,1568,1397,1760,1568,2093].forEach((n,i)=>tone(n,.18,offset+i*.22,"sine",.15));return}
- if(id==="bubbles"){for(let i=0;i<(preview?7:16);i++){const t=offset+i*(preview?.22:.20),n=330+(i%5)*105;tone(n,.13,t,"sine",.10);tone(n*1.5,.20,t+.035,"sine",.07);tone(n*2,.09,t+.07,"triangle",.035)}return}
- if(id==="arcade"){const seq=[660,990,1320,880,1175,1760,1320,1980];seq.forEach((n,i)=>{tone(n,.09,offset+i*.14,"square",.12);tone(n/2,.07,offset+i*.14+.025,"sawtooth",.045)});noiseHit(offset+.95,.12,3400,.07);return}
- if(id==="wood"){const n=preview?9:20;for(let i=0;i<n;i++){const t=offset+i*(preview?.18:.16);tone(185+(i%3)*28,.075,t,"triangle",.22);noiseHit(t,.035,520,.12)}return}
- if(id==="chimes"){[784,988,1175,1568,1319,1047,1568].forEach((n,i)=>{tone(n,.95,offset+i*.26,"sine",.095);tone(n*2,.7,offset+i*.26+.04,"sine",.025)});return}
- if(id==="applause"){for(let i=0;i<(preview?12:26);i++){const t=offset+i*(preview?.12:.105)+(Math.random()*.035);noiseHit(t,.075,2600+Math.random()*1800,.13);tone(900+Math.random()*700,.035,t,"triangle",.025)}return}
- if(id==="sci-fi"){tone(110,preview?1.8:3.1,offset,"sawtooth",.08);for(let i=0;i<9;i++){const t=offset+i*(preview?.19:.18);tone(260+i*95,.24,t,"sine",.085);tone(520+i*140,.13,t+.055,"triangle",.045)}tone(1568,.7,offset+(preview?1.7:2.8),"sawtooth",.07);return}
+ const duration=preview?2.55:3.85,scale=preview?1:.9;
+ if(id==="classic"){
+  // Roleta mecânica: cliques secos, cada vez mais espaçados até parar.
+  const count=preview?17:29;for(let i=0;i<count;i++){const p=i/(count-1),t=offset+duration*(p*.72+p*p*.28);rouletteTick(t,scale*(1-p*.48));}
+  tone(660,.09,offset+duration+.015,"triangle",.08);return;
+ }
+ if(id==="suspense"){
+  // Camada grave crescente, pulsação de coração e resolução dramática.
+  sweep(38,92,duration-.25,offset,"sawtooth",.055);sweep(52,110,duration-.2,offset,"sine",.07);
+  const beats=preview?5:8;for(let i=0;i<beats;i++){const t=offset+.18+i*.39;kickHit(t,.42+i*.07);tone(58,.18,t+.12,"sine",.12);}
+  for(let i=0;i<preview?6:11;i++){const t=offset+.35+i*.24;sweep(180+i*24,260+i*31,.18,t,"triangle",.035+i*.004);}
+  noiseHit(offset+duration-.42,.34,3600,.12);tone(1047,.48,offset+duration-.18,"sine",.11);return;
+ }
+ if(id==="fun"){
+  const notes=[659,784,988,1319,1175,988,1175,1568,1319];notes.forEach((n,i)=>{const t=offset+i*(preview?.235:.29);tone(n,.19,t,"sine",.12);tone(n*1.5,.1,t+.045,"triangle",.035);});return;
+ }
+ if(id==="casino"){
+  // Máquina caça-níquel: rolos, moedas e campainha de prêmio.
+  for(let i=0;i<3;i++){const base=offset+i*.48;for(let j=0;j<6;j++)rouletteTick(base+j*(.075+j*.008),.65);[880,1175,1568].forEach((n,j)=>bellHit(n,base+.52+j*.08,.42,.075));}
+  [1319,1568,1976,2349].forEach((n,i)=>bellHit(n,offset+1.85+i*.12,.8,.10));return;
+ }
+ if(id==="drum"){
+  // Rufar de caixa com crescendo, bumbo e batida final.
+  const hits=preview?23:38;for(let i=0;i<hits;i++){const p=i/(hits-1),t=offset+p*(duration-.48);snareHit(t,.28+p*.85);}
+  kickHit(offset+duration-.42,1.5);snareHit(offset+duration-.35,1.45);kickHit(offset+duration-.12,1.8);return;
+ }
+ if(id==="electro"){
+  // Sequência eletrônica pulsante com baixo sintetizado e arpejo.
+  const bass=[55,55,73.4,82.4,55,110,82.4,73.4];for(let i=0;i<16;i++){const t=offset+i*.16;const n=bass[i%8];tone(n,.14,t,"sawtooth",.16);tone(n*4,.075,t+.045,"square",.055);if(i%2===0)sweep(900,220,.12,t+.04,"sawtooth",.035);}return;
+ }
+ if(id==="countdown"){
+  // Cinco chamadas descendentes, com pausa e sinal de encerramento.
+  const seq=[1047,880,740,622,494];seq.forEach((n,i)=>{const t=offset+i*(preview?.42:.57);tone(n,.24,t,"sine",.14);tone(n/2,.2,t,"triangle",.06);noiseHit(t,.035,3000,.035);});
+  tone(1319,.48,offset+(preview?2.18:2.98),"sine",.15);tone(1760,.34,offset+(preview?2.2:3.02),"triangle",.055);return;
+ }
+ if(id==="tv"){
+  // Vinheta curta: fanfarra brilhante com acorde de abertura.
+  const chords=[[523,659,784],[587,740,880],[659,831,988]];chords.forEach((ch,i)=>ch.forEach((n,j)=>tone(n,.42,offset+i*.34+j*.018,"triangle",.10)));
+  [1047,1319,1568,2093].forEach((n,i)=>bellHit(n,offset+1.18+i*.095,.58,.095));noiseHit(offset+1.2,.22,5000,.055);return;
+ }
+ if(id==="epic"){
+  // Fanfarra de vitória: metais sintetizados, acorde maior e prato.
+  const chord=[392,494,587,784];chord.forEach((n,i)=>{tone(n,1.25,offset+i*.025,"sawtooth",.065);tone(n*2,.9,offset+i*.025,"triangle",.035);});
+  noiseHit(offset+.03,.65,6500,.09);[784,988,1175,1568,1976].forEach((n,i)=>{tone(n,.48,offset+.72+i*.16,"sawtooth",.11);tone(n*1.5,.28,offset+.74+i*.16,"triangle",.04);});return;
+ }
+ if(id==="bells"){
+  [1047,1319,1568,2093,1760,1568,2093,2637].forEach((n,i)=>bellHit(n,offset+i*.2,.85,.13));return;
+ }
+ if(id==="whistle"){
+  // Apito com sopro e variações de altura.
+  noiseHit(offset,.42,5200,.055);sweep(1450,2050,.28,offset,"sine",.15);sweep(2050,1580,.25,offset+.34,"sine",.14);
+  sweep(1750,2300,.28,offset+.78,"sine",.15);sweep(2300,1850,.32,offset+1.12,"sine",.14);noiseHit(offset+1.5,.35,4800,.045);sweep(1600,2150,.35,offset+1.55,"sine",.15);return;
+ }
+ if(id==="bubbles"){
+  // Bolhas: glissandos ascendentes curtos com estalos aquosos.
+  const count=preview?9:15;for(let i=0;i<count;i++){const t=offset+i*.15,base=230+(i%5)*75;sweep(base,base*1.9,.13,t,"sine",.105);sweep(base*1.8,base*1.15,.17,t+.12,"sine",.07);tone(base*2.7,.045,t+.17,"triangle",.025);}return;
+ }
+ if(id==="arcade"){
+  // Efeitos de videogame retrô: salto de oitavas, laser e coleta de pontos.
+  const seq=[330,660,990,1320,990,1480,1760,1320,1980,2640];seq.forEach((n,i)=>{const t=offset+i*.13;tone(n,.085,t,"square",.12);tone(n/2,.07,t+.025,"sawtooth",.05);});
+  sweep(1800,260,.34,offset+1.45,"square",.08);[880,1320,1760].forEach((n,i)=>tone(n,.12,offset+1.9+i*.11,"square",.09));return;
+ }
+ if(id==="wood"){
+  // Batidas de blocos ocos, com ressonância curta de madeira.
+  const pattern=[0,.22,.44,.78,1.0,1.22,1.56,1.78,2.0];pattern.forEach((t,i)=>{woodHit(offset+t,.72+(i%3)*.12);});return;
+ }
+ if(id==="chimes"){
+  // Carrilhão suave com notas longas e sobrepostas.
+  [784,988,1175,1568,1319,1047,1568,1976].forEach((n,i)=>bellHit(n,offset+i*.24,1.35,.085));return;
+ }
+ if(id==="applause"){
+  // Palmas em várias camadas e ritmos, como uma pequena plateia.
+  const count=preview?24:43;for(let i=0;i<count;i++){const t=offset+i*.075+Math.random()*.045;noiseHit(t,.065,5200+Math.random()*1800,.14);noiseHit(t+.012,.045,2400+Math.random()*1200,.075);}
+  noiseHit(offset+1.75,.65,4200,.055);return;
+ }
+ if(id==="sci-fi"){
+  // Varredura espacial, eco e pulsos de sintetizador.
+  sweep(90,1450,1.15,offset,"sawtooth",.075);sweep(1700,180,.95,offset+.25,"sine",.065);
+  for(let i=0;i<8;i++){const t=offset+i*.22;tone(260+i*115,.22,t,"sine",.085);tone(520+i*180,.12,t+.07,"triangle",.04);}
+  sweep(440,1760,.65,offset+1.8,"sawtooth",.06);return;
+ }
 }
 function previewWheelSound(id){playSoundPattern(id,0,true)}
 function playSpinSequence(){if(!soundOn||volume<=0)return;playSoundPattern(soundStyle,0,false)}
