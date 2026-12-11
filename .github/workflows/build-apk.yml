@@ -2,16 +2,6 @@ name: Gerar APK Android
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'manifest.webmanifest'
-      - 'icon.svg'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
-      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: read
