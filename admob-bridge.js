@@ -44,9 +44,21 @@ async function showRewarded() {
   rewardedPromise = (async () => {
     await start();
     await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: true });
-    const reward = await AdMob.showRewardVideoAd();
-    if (!reward) throw new Error("O anúncio foi fechado sem confirmar a recompensa.");
-    return reward;
+    // A recompensa pode ser confirmada antes de o vídeo sair da tela.
+    // Retomar o aplicativo somente após o evento real de anúncio dispensado.
+    let resolveDismissed;
+    const dismissed = new Promise(resolve => { resolveDismissed = resolve; });
+    const dismissListener = await AdMob.addListener("onRewardedVideoAdDismissed", () => {
+      resolveDismissed();
+    });
+    try {
+      const reward = await AdMob.showRewardVideoAd();
+      if (!reward) throw new Error("O anúncio foi fechado sem confirmar a recompensa.");
+      await dismissed;
+      return reward;
+    } finally {
+      await dismissListener.remove();
+    }
   })();
   try {
     return await rewardedPromise;
