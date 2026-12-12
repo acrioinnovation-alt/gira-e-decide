@@ -343,19 +343,35 @@ function avatarSvg(id){const tone=id==="afro"?"#a96e50":id==="boy"?"#d99a73":"#f
 function drawShopItems(items,rootId,selectedKey,storageKey){
  const root=$(rootId);if(!root)return;root.innerHTML="";const langIndex=lang==="en"?1:lang==="es"?2:0;
  items.forEach(item=>{
-  const unlockedItems=readStored(storageKey+"Unlocked",[]),active=localStorage.getItem(storageKey)||items[0].id,owned=item.free||(Array.isArray(unlockedItems)&&unlockedItems.includes(item.id));
+  const isOwnedNow=()=>{const saved=readStored(storageKey+"Unlocked",[]);return item.free||(Array.isArray(saved)&&saved.includes(item.id))};
+  const active=localStorage.getItem(storageKey)||items[0].id,owned=isOwnedNow();
   const b=document.createElement("button");b.className="shop-item"+(active===item.id?" selected":"")+(owned?"":" locked");
   const symbol=document.createElement("span"),name=document.createElement("small");symbol.className="shop-symbol";symbol.textContent=item.symbol||"🙂";name.textContent=item.name;b.append(symbol,name);
   const status=document.createElement("small");status.textContent=owned?(active===item.id?["✓ Em uso","✓ Selected","✓ En uso"][langIndex]:["Selecionar","Select","Seleccionar"][langIndex]):["🔒 Desbloquear · anúncio teste","🔒 Unlock · test ad","🔒 Desbloquear · anuncio prueba"][langIndex];b.append(status);
   b.onclick=()=>{
-   const choose=()=>{if(!owned){const storedKeys=readStored(storageKey+"Unlocked",[]),keys=Array.isArray(storedKeys)?storedKeys:[];if(!keys.includes(item.id))keys.push(item.id);localStorage.setItem(storageKey+"Unlocked",JSON.stringify(keys));if(storageKey==="giraIcon")playUnlockCelebration(item)}
+   // Reconsulta o armazenamento no clique: o estado não pode ficar preso ao valor
+   // capturado quando o botão foi desenhado antes do desbloqueio.
+   const alreadyOwned=isOwnedNow();
+   const choose=()=>{
+    if(!isOwnedNow()){
+     const storedKeys=readStored(storageKey+"Unlocked",[]),keys=Array.isArray(storedKeys)?storedKeys:[];
+     if(!keys.includes(item.id))keys.push(item.id);
+     localStorage.setItem(storageKey+"Unlocked",JSON.stringify(keys));
+     if(storageKey==="giraIcon")playUnlockCelebration(item);
+    }
     localStorage.setItem(storageKey,item.id);
-    if(storageKey==="giraAvatar"){selectedAvatar=item.id}
-    else{selectedIcon=item.id}
+    if(storageKey==="giraAvatar")selectedAvatar=item.id;else selectedIcon=item.id;
     drawShopItems(items,rootId,selectedKey,storageKey);
    };
-   if(!owned){if(storageKey==="giraIcon"){const question=lang==="en"?"Watch an ad to unlock the icon "+item.name+"?":lang==="es"?"¿Ver un anuncio para desbloquear el icono "+item.name+"?":"Assistir a um anúncio para desbloquear o ícone "+item.name+"?";if(!window.confirm(question))return;}rewardTestGate(choose)}else choose();
-  };root.append(b);
+   if(!alreadyOwned){
+    if(storageKey==="giraIcon"){
+     const question=lang==="en"?"Watch an ad to unlock the icon "+item.name+"?":lang==="es"?"¿Ver un anuncio para desbloquear el icono "+item.name+"?":"Assistir a um anúncio para desbloquear o ícone "+item.name+"?";
+     if(!window.confirm(question))return;
+    }
+    rewardTestGate(choose);
+   }else choose();
+  };
+  root.append(b);
  });
 }
 function renderStyleShop(){
@@ -593,7 +609,9 @@ async function startBestOfThree(){
   // O 3º giro segue diretamente, sem solicitar outro anúncio.
   busy=true;$("spin").disabled=true;
   await showBestRoundIntro(3);
-  const third=await spinBestRound(bestOriginalOptions);results.push(third);updateBestProgress(results);
+  // A decisão final é uma disputa apenas entre os dois resultados já registrados.
+  const finalists=[...new Set([bestFirstResult,second])];
+  const third=await spinBestRound(finalists);results.push(third);updateBestProgress(results);
   // A apuração usa exclusivamente os resultados realmente sorteados nas três rodadas.
   const tally={};results.forEach(value=>{tally[value]=(tally[value]||0)+1});
   const max=Math.max(...Object.values(tally));
