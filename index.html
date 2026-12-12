@@ -491,6 +491,7 @@ function spin(){
  rotation+=1800+target-(rotation%360);canvas.style.transition="transform 4s cubic-bezier(.12,.72,.12,1)";canvas.style.transform="rotate("+rotation+"deg)";playSpinSequence();
  setTimeout(()=>{
   lastWinner=current[winnerIndex];roundCount++;$("winner").textContent=lastWinner;
+  if(!bestMode){$("chosenLabel").textContent=lang==="en"?"Spin result":lang==="es"?"Resultado del giro":"Resultado do giro";$("winnerCaption").textContent="";}
   const cfg=((itemStore()[itemStoreKey()]||{})[lastWinner]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
   lastWinnerIcon=food?food.symbol:"🎉";$("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
   if(isTruthOrDare()){$("truthDareResult").textContent=lastWinner;$("truthDareResult").style.display="block";}else{$("result").classList.add("show");}
