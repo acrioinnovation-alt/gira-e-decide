@@ -475,7 +475,7 @@ function spin(){
   if(!bestMode){$("chosenLabel").textContent=lang==="en"?"Spin result":lang==="es"?"Resultado del giro":"Resultado do giro";$("winnerCaption").textContent="";}
   const cfg=((itemStore()[itemStoreKey()]||{})[lastWinner]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
   lastWinnerIcon=food?food.symbol:"🎉";$("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
-  if(isTruthOrDare()){$("truthDareResult").textContent=lastWinner;$("truthDareResult").style.display="block";}else{$("result").classList.add("show");}playVictoryJingle();
+  if(isTruthOrDare()){$("truthDareResult").textContent=lastWinner;$("truthDareResult").style.display="block";}else{$("result").classList.add("show");playVictoryJingle();}
   busy=false;$("spin").disabled=false;if(!bestMode)lastSingleEntryId=recordWheelResult(lastWinner,"single");
  },4100);
 }
@@ -593,7 +593,7 @@ function finalizeBest(champ,results,tied){
  const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);lastWinnerIcon=food?food.symbol:"🏆";
  $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
  $("winnerCaption").textContent=(tied?"Empate nas rodadas; desempate aleatório entre: "+results.filter((v,i,a)=>a.indexOf(v)===i).join(", ")+". ":"")+"Escolhido através do Melhor de três.";
- $("chosenLabel").textContent="Melhor de Três · resultado final";$("result").classList.add("show");playVictoryJingle();bestMode=true;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";
+ $("chosenLabel").textContent="Melhor de Três · resultado final";$("result").classList.add("show");if(!isTruthOrDare())playVictoryJingle();bestMode=true;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";
  if(!isTruthOrDare())recordWheelResult(champ,"best3");
 }
 const HISTORY_KEY="giraWheelHistory";
