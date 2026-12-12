@@ -405,14 +405,13 @@ function renderItemCustomizer(){
 let editorFieldCount=6,editorDraft=[];
 function renderOptionFields(){
  const root=$("wheelOptionFields");if(!root)return;root.innerHTML="";
- while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:"",icon:""});
+ while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:""});
  editorDraft.forEach((item,index)=>{
-  const row=document.createElement("div"),num=document.createElement("span"),input=document.createElement("input"),choose=document.createElement("button");
+  const row=document.createElement("div"),num=document.createElement("span"),input=document.createElement("input");
   row.className="wheel-option-field";num.textContent=String(index+1);
   input.type="text";input.maxLength=60;input.value=item.name||"";input.placeholder="Nome da opção "+(index+1);input.setAttribute("aria-label","Nome da opção "+(index+1));
   input.addEventListener("input",()=>{item.name=input.value;syncOptionTextarea()});
-  const selected=iconCatalog.find(x=>x.id===item.icon);choose.type="button";choose.className="option-icon-button";choose.innerHTML='<span class="icon-preview">'+(selected?selected.symbol:"✦")+'</span><span>'+(selected?selected.name:"Selecionar ícone")+'</span>';choose.onclick=()=>openOptionIconPicker(index);
-  row.append(num,input,choose);root.append(row);
+  row.append(num,input);root.append(row);
  });
  syncOptionTextarea();$("addOptionField").disabled=editorFieldCount>=30;$("addOptionField").textContent=editorFieldCount>=30?"Limite de 30 campos atingido":"＋ Adicionar campo · anúncio recompensado";
 }
@@ -488,20 +487,17 @@ $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal")
 $("apply").onclick=()=>{
  const entries=editorDraft.map(x=>({...x,name:x.name.trim()})).filter(x=>x.name).slice(0,30),values=entries.map(x=>x.name);
  if(values.length<2){alert(words[lang].min);return}
- const stored=itemStore(),key=itemStoreKey(),updated={};
- entries.forEach(item=>{const prior=(stored[key]||{})[item.original]||{};const config={...prior};if(item.icon)config.icon=item.icon;else delete config.icon;if(Object.keys(config).length)updated[item.name]=config});
- stored[key]=updated;localStorage.setItem("giraItemSettings",JSON.stringify(stored));
  if(!setOptions(values))return;
  if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}
  else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}
  $("wheelEditorScreen").style.display="none";$("wheelOptionsEditor").style.display="none";$("wheelScreen").style.display="block";renderCustomWheels();beep(620);window.scrollTo(0,0);
 };
 
-$("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{editorFieldCount=Math.min(30,editorFieldCount+1);editorDraft.push({original:"",name:"",icon:""});renderOptionFields();const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
+$("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{editorFieldCount=Math.min(30,editorFieldCount+1);editorDraft.push({original:"",name:""});renderOptionFields();const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
 $("backHome").onclick=backHome;
 function startOptionEditor(){
  const saved=itemStore(),key=itemStoreKey(),config=saved[key]||{};
- editorDraft=current.map(label=>({original:label,name:label,icon:(config[label]||{}).icon||""}));
+ editorDraft=current.map(label=>({original:label,name:label}));
  editorFieldCount=Math.max(6,editorDraft.length);while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:"",icon:""});
  renderOptionFields();$("wheelScreen").style.display="none";$("wheelOptionsEditor").style.display="block";$("wheelEditorScreen").style.display="block";window.scrollTo(0,0);
 }
