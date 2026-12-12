@@ -68,6 +68,14 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 body.has-admob-banner .app{padding-bottom:110px}
 body.has-admob-banner .modal-backdrop{bottom:90px}
 body.has-admob-banner .modal{max-height:calc(90vh - 90px)}
+/* Cartões centralizados e animação mais viva */
+.result.show{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 30px),440px);max-height:calc(100dvh - 150px);overflow:auto;margin:0;z-index:70;padding:22px 18px;box-shadow:0 24px 80px #000c}
+.result-card.show{animation:cardPopCentered .55s cubic-bezier(.18,.9,.25,1.2) both}
+@keyframes cardPopCentered{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}72%{opacity:1;transform:translate(-50%,-50%) scale(1.025)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.result-card.show:before{animation:themeGlow 3.8s ease-in-out infinite alternate}@keyframes themeGlow{from{opacity:.65;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+.wheel-option-fields{display:grid;gap:9px;margin:12px 0}.wheel-option-field{display:flex;align-items:center;gap:9px}.wheel-option-field span{display:grid;place-items:center;min-width:32px;height:32px;border-radius:10px;background:#263d76;color:#fff;font-weight:900}.wheel-option-field input{min-width:0;flex:1;padding:12px;border-radius:11px;background:#0d1d45;color:#fff;border:1px solid #637bb4;font:inherit}
+.best-progress{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 4px;padding:10px;border-radius:13px;background:#0b1a3d;border:1px solid #ffffff25}.best-progress span{font-size:12px;font-weight:800;color:#fff;background:#263d76;border-radius:9px;padding:7px 9px}
+.best-round-overlay{display:none;position:fixed;inset:0;z-index:90;align-items:center;justify-content:center;padding:24px;background:#020817d9;backdrop-filter:blur(7px)}.best-round-overlay.show{display:flex;animation:roundFade .28s ease-out both}.best-round-box{width:min(88vw,350px);padding:28px 20px;text-align:center;border-radius:28px;background:linear-gradient(145deg,#274a9a,#101f4d);border:2px solid #7cebdc;box-shadow:0 24px 80px #000c;animation:roundPop .45s cubic-bezier(.18,.9,.25,1.2) both}.best-round-box span{display:block;font-size:clamp(100px,30vw,150px);line-height:.95;font-weight:1000;color:#ffda70;text-shadow:0 8px 25px #0008}.best-round-box strong{display:block;font-size:22px;margin:12px 0 6px;color:#fff}.best-round-box small{color:#d7e5ff;font-size:14px}@keyframes roundFade{from{opacity:0}to{opacity:1}}@keyframes roundPop{from{transform:scale(.72) rotate(-5deg);opacity:.2}to{transform:scale(1) rotate(0);opacity:1}}
 </style>
 </head>
 <body><main class="app">
@@ -77,13 +85,13 @@ body.has-admob-banner .modal{max-height:calc(90vh - 90px)}
 <section id="wheelScreen" style="display:none"><div class="row" style="margin:0 0 14px"><button class="small secondary" id="backHome">← Voltar</button><button type="button" class="small secondary" id="editWheel">✏️ Alterar opções</button><button class="small secondary" id="openWheelRanking" style="display:none">🏆 Ranking</button></div><div class="section-title" id="activeWheelTitle">Roleta</div>
 <section class="panel"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700" aria-label="Roleta de opções"></canvas><div class="hub"></div></div>
 <button class="spin" id="spin">🎯 GIRAR A ROLETA</button>
-<p id="truthDareResult" role="status" style="display:none;text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;margin:18px 8px;text-shadow:0 3px 14px #0008"></p>
-<div class="result result-card" id="result" aria-live="polite"><div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><small id="chosenLabel">A roda escolheu...</small><div id="winnerArt" class="winner-art" style="display:none" aria-hidden="true"></div><strong id="winner"></strong><p id="winnerCaption">Resultado da sua roleta!</p><div class="row"><button class="small secondary" id="backResult">← Voltar</button><button class="small" id="share">Compartilhar</button></div><button class="small secondary" id="bestOfThree" style="margin-top:12px;width:min(100%,380px)">🏆 Melhor de Três · anúncio teste</button></div></section><div class="field" id="wheelOptionsEditor" style="display:none;margin-top:14px"><label for="options" id="customTitle">✏️ Alterar opções</label><p class="hint" id="customHint">Uma opção por linha.</p><textarea class="options" id="options" aria-label="Opções da roleta" placeholder="Uma opção por linha"></textarea><div class="item-customizer"><h3>Personalize cada resultado</h3><p class="hint">Escolha uma figurinha e um som para cada opção.</p><div id="itemCustomizerList"></div></div><div class="row" style="margin-top:9px"><button class="small secondary" id="reset" style="flex:1">Restaurar</button><button class="small" id="apply" style="flex:1">Salvar opções</button></div></div></section>
+<div id="bestProgress" class="best-progress" style="display:none" aria-live="polite"></div><p id="truthDareResult" role="status style="display:none;text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;margin:18px 8px;text-shadow:0 3px 14px #0008"></p>
+<div class="result result-card" id="result" aria-live="polite"><div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><small id="chosenLabel">A roda escolheu...</small><div id="winnerArt" class="winner-art" style="display:none" aria-hidden="true"></div><strong id="winner"></strong><p id="winnerCaption">Resultado da sua roleta!</p><div class="row"><button class="small secondary" id="backResult">← Voltar</button></div><button class="small secondary" id="bestOfThree" style="margin-top:12px;width:min(100%,380px)">🏆 Melhor de Três · anúncio teste</button></div></section><div class="field" id="wheelOptionsEditor" style="display:none;margin-top:14px"><label for="options" id="customTitle">✏️ Alterar opções</label><p class="hint" id="customHint">Uma opção por linha.</p><div id="wheelOptionFields" class="wheel-option-fields"></div><textarea class="options" id="options" aria-label="Opções da roleta" placeholder="Uma opção por linha" style="display:none"></textarea><button type="button" class="small secondary" id="addOptionField" style="width:100%;margin:8px 0">＋ Adicionar campo · anúncio recompensado</button><div class="item-customizer"><h3>Personalize cada resultado</h3><p class="hint">Escolha uma figurinha e um som para cada opção.</p><div id="itemCustomizerList"></div></div><div class="row" style="margin-top:9px"><button class="small secondary" id="reset" style="flex:1">Restaurar</button><button class="small" id="apply" style="flex:1">Salvar alterações</button></div></div></section>
 <div class="ad-slot" aria-label="Anúncio de teste"><b>ANÚNCIO • TESTE</b><span>Espaço reservado para banner de demonstração</span></div>
 <footer id="footer">GIRA E DECIDE · ACRIO INNOVATION</footer>
 </main>
 </main>
-<div class="modal-backdrop" id="customWheelModal" role="dialog" aria-modal="true" aria-labelledby="customModalTitle"><section class="modal"><div class="modal-head"><h2 id="customModalTitle">Criar roleta personalizada</h2><button class="close" id="closeCustomWheel" aria-label="Fechar">✕</button></div><div class="field"><label for="customWheelNameMain">Nome da roleta</label><input id="customWheelNameMain" placeholder="Ex.: Decisão do fim de semana" style="width:100%;border-radius:12px;padding:12px;background:#0d1d45;color:white;border:1px solid #637bb4;font:inherit"></div><div class="field"><label for="customWheelOptionsMain">Opções (uma por linha)</label><textarea class="options" id="customWheelOptionsMain" placeholder="Opção 1&#10;Opção 2"></textarea></div><p class="hint" id="customWheelHintMain">A criação usa um anúncio recompensado de teste.</p><p class="hint" id="customWheelStatus"></p><div class="modal-actions"><button class="secondary" id="cancelCustomWheel">Cancelar</button><button id="createWheel">Criar roleta</button></div></section></div>
+<div id="bestRoundOverlay" class="best-round-overlay" aria-hidden="true"><div class="best-round-box"><span id="bestRoundNumber">2</span><strong id="bestRoundTitle">SEGUNDA RODADA</strong><small id="bestRoundHint">Prepare-se para o próximo giro!</small></div></div><div class="modal-backdrop" id="customWheelModal" role="dialog" aria-modal="true" aria-labelledby="customModalTitle"><section class="modal"><div class="modal-head"><h2 id="customModalTitle">Criar roleta personalizada</h2><button class="close" id="closeCustomWheel" aria-label="Fechar">✕</button></div><div class="field"><label for="customWheelNameMain">Nome da roleta</label><input id="customWheelNameMain" placeholder="Ex.: Decisão do fim de semana" style="width:100%;border-radius:12px;padding:12px;background:#0d1d45;color:white;border:1px solid #637bb4;font:inherit"></div><div class="field"><label for="customWheelOptionsMain">Opções (uma por linha)</label><textarea class="options" id="customWheelOptionsMain" placeholder="Opção 1&#10;Opção 2"></textarea></div><p class="hint" id="customWheelHintMain">A criação usa um anúncio recompensado de teste.</p><p class="hint" id="customWheelStatus"></p><div class="modal-actions"><button class="secondary" id="cancelCustomWheel">Cancelar</button><button id="createWheel">Criar roleta</button></div></section></div>
 <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><section class="modal"><div class="modal-head"><h2 id="settingsTitle">⚙ Configurações</h2><button class="close" id="closeSettings" aria-label="Fechar">✕</button></div>
  <div class="field"><label for="language" id="languageLabel">Idioma</label><select id="language"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option></select></div>
 <div class="field"><label for="fontSize" id="fontLabel">Tamanho do texto</label><input id="fontSize" type="range" min="0.9" max="1.25" step="0.05" value="1"><div class="hint" id="fontHint">Ajuste a leitura do aplicativo.</div></div>
@@ -381,81 +389,38 @@ function saveWheelIcon(label,id){const d=itemStore(),key=itemStoreKey();d[key]=d
 function renderItemCustomizer(){
  const root=$("itemCustomizerList");if(!root)return;root.innerHTML="";
  const saved=itemStore(),key=itemStoreKey();
- let pickerLabel="";
- let pickerModal=document.getElementById("itemIconPickerModal");
+ let pickerLabel="",pickerModal=document.getElementById("itemIconPickerModal");
  if(!pickerModal){
   pickerModal=document.createElement("div");pickerModal.id="itemIconPickerModal";pickerModal.className="modal-backdrop";
   pickerModal.innerHTML='<section class="modal" role="dialog" aria-modal="true" aria-labelledby="itemIconPickerTitle"><div class="modal-head"><h2 id="itemIconPickerTitle">Escolher ícone</h2><button type="button" class="close" id="closeItemIconPicker" aria-label="Fechar">✕</button></div><p class="hint" id="itemIconPickerFor"></p><div class="field"><label for="itemIconCategory">Categoria</label><select id="itemIconCategory" class="sound-select"></select></div><div class="emoji-grid" id="itemIconPickerGrid"></div></section>';
-  document.body.appendChild(pickerModal);
-  pickerModal.querySelector("#closeItemIconPicker").onclick=()=>pickerModal.classList.remove("open");
-  pickerModal.addEventListener("click",e=>{if(e.target===pickerModal)pickerModal.classList.remove("open")});
+  document.body.appendChild(pickerModal);pickerModal.querySelector("#closeItemIconPicker").onclick=()=>pickerModal.classList.remove("open");pickerModal.addEventListener("click",e=>{if(e.target===pickerModal)pickerModal.classList.remove("open")});
  }
- function saveIcon(label,id){
-  const data=itemStore();data[key]=data[key]||{};
-  if(id)data[key][label]={...(data[key][label]||{}),icon:id};
-  else if(data[key][label]){delete data[key][label].icon;if(!Object.keys(data[key][label]).length)delete data[key][label]}
-  localStorage.setItem("giraItemSettings",JSON.stringify(data));draw();renderItemCustomizer();
- }
+ function saveIcon(label,id){const data=itemStore();data[key]=data[key]||{};if(id)data[key][label]={...(data[key][label]||{}),icon:id};else if(data[key][label]){delete data[key][label].icon;if(!Object.keys(data[key][label]).length)delete data[key][label]}localStorage.setItem("giraItemSettings",JSON.stringify(data));draw();renderItemCustomizer()}
  function openPicker(label){
-  pickerLabel=label;
-  const currentSaved=((itemStore()[key]||{})[label]||{}).icon||"";
-  const selected=iconCatalog.find(x=>x.id===currentSaved);
+  pickerLabel=label;const currentSaved=((itemStore()[key]||{})[label]||{}).icon||"",selected=iconCatalog.find(x=>x.id===currentSaved);
   pickerModal.querySelector("#itemIconPickerFor").textContent="Escolha um ícone para: "+label+(selected?" · Atual: "+selected.symbol:"");
-  const categorySelect=pickerModal.querySelector("#itemIconCategory");
-  const unlocked=unlockedFood();
-  const unlockedIds=new Set(unlocked.map(x=>x.id));
-  const categories=[...new Set(unlocked.map(x=>x.category))];
-  categorySelect.innerHTML="";
+  const categorySelect=pickerModal.querySelector("#itemIconCategory"),unlocked=unlockedFood(),categories=[...new Set(unlocked.map(x=>x.category))];categorySelect.innerHTML="";
   categories.forEach(category=>{const o=document.createElement("option");o.value=category;o.textContent=category;categorySelect.append(o)});
   const grid=pickerModal.querySelector("#itemIconPickerGrid");
-  function renderPickerCategory(){
-   grid.innerHTML="";
-   unlocked.filter(x=>x.category===categorySelect.value).forEach(item=>{
-    const btn=document.createElement("button");
-    btn.type="button";btn.className="emoji-choice"+(currentSaved===item.id?" selected":"");
-    btn.title=item.name;
-    btn.innerHTML="<span>"+item.symbol+"</span>";
-    btn.onclick=()=>{
-     pickerModal.classList.remove("open");
-     saveIcon(pickerLabel,item.id);
-    };
-    grid.append(btn);
-   });
-  }
-  categorySelect.onchange=renderPickerCategory;
-  renderPickerCategory();pickerModal.classList.add("open");
+  function renderPickerCategory(){grid.innerHTML="";unlocked.filter(x=>x.category===categorySelect.value).forEach(item=>{const btn=document.createElement("button");btn.type="button";btn.className="emoji-choice"+(currentSaved===item.id?" selected":"");btn.title=item.name;btn.innerHTML="<span>"+item.symbol+"</span>";btn.onclick=()=>{pickerModal.classList.remove("open");saveIcon(pickerLabel,item.id)};grid.append(btn)})}
+  categorySelect.onchange=renderPickerCategory;renderPickerCategory();pickerModal.classList.add("open");
  }
  current.forEach((label,index)=>{
-  const row=document.createElement("div"),nameWrap=document.createElement("div"),nameInput=document.createElement("input"),rename=document.createElement("button"),selected=document.createElement("div"),actions=document.createElement("div"),choose=document.createElement("button"),clear=document.createElement("button");
-  row.className="item-custom-row";
-  nameWrap.style.cssText="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px";
-  nameInput.type="text";nameInput.value=label;nameInput.maxLength=60;nameInput.setAttribute("aria-label","Nome da opção "+(index+1));
-  nameInput.style.cssText="flex:1;min-width:150px;padding:11px;border-radius:10px;background:#0d1d45;color:white;border:1px solid #637bb4;font:inherit";
-  rename.type="button";rename.className="small";rename.textContent="Salvar nome";
-  rename.onclick=()=>{
-   const next=nameInput.value.trim();if(!next){alert("Digite um nome para esta opção.");return}
-   if(next===label)return;
-   const values=current.slice();values[index]=next;
-   const data=itemStore();data[key]=data[key]||{};
-   if(data[key][label]){data[key][next]=data[key][label];delete data[key][label]}
-   localStorage.setItem("giraItemSettings",JSON.stringify(data));
-   if(selectedCustomIndex>=0&&customWheels[selectedCustomIndex]){
-    customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));
-   }else if(activePreset>=0){
-    presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));
-   }
-   setOptions(values);if(selectedCustomIndex>=0){$("activeWheelTitle").textContent=customWheels[selectedCustomIndex].name;selectedWheelTitle=customWheels[selectedCustomIndex].name}
-   renderCustomWheels();
-  };
-  nameWrap.append(nameInput,rename);
-  const chosen=iconCatalog.find(x=>x.id===((saved[key]||{})[label]||{}).icon);
-  selected.className="emoji-selected";selected.textContent="Ícone selecionado: "+(chosen?chosen.symbol+" "+chosen.name:"Nenhum");
-  actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px";
-  choose.type="button";choose.className="small secondary";choose.textContent="✦ Escolher ícone";choose.onclick=()=>openPicker(label);
-  clear.type="button";clear.className="emoji-clear";clear.textContent="Sem ícone";clear.onclick=()=>saveIcon(label,"");
-  actions.append(choose,clear);row.append(nameWrap,selected,actions);root.append(row);
+  const row=document.createElement("div"),name=document.createElement("strong"),selected=document.createElement("div"),actions=document.createElement("div"),choose=document.createElement("button"),clear=document.createElement("button");
+  row.className="item-custom-row";name.textContent=(index+1)+". "+label;name.style.cssText="display:block;margin:0 0 8px;overflow-wrap:anywhere";
+  const chosen=iconCatalog.find(x=>x.id===((saved[key]||{})[label]||{}).icon);selected.className="emoji-selected";selected.textContent="Ícone selecionado: "+(chosen?chosen.symbol+" "+chosen.name:"Nenhum");
+  actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px";choose.type="button";choose.className="small secondary";choose.textContent="✦ Escolher ícone";choose.onclick=()=>openPicker(label);clear.type="button";clear.className="emoji-clear";clear.textContent="Sem ícone";clear.onclick=()=>saveIcon(label,"");
+  actions.append(choose,clear);row.append(name,selected,actions);root.append(row);
  });
 }
+let editorFieldCount=6;
+function renderOptionFields(values){
+ const root=$("wheelOptionFields");if(!root)return;const vals=Array.isArray(values)?values.slice():current.slice();editorFieldCount=Math.max(6,editorFieldCount,vals.length);root.innerHTML="";
+ for(let i=0;i<editorFieldCount;i++){const row=document.createElement("label"),num=document.createElement("span"),input=document.createElement("input");row.className="wheel-option-field";num.textContent=String(i+1);input.type="text";input.maxLength=60;input.value=vals[i]||"";input.placeholder="Nome da opção "+(i+1);input.setAttribute("aria-label","Nome da opção "+(i+1));input.addEventListener("input",syncOptionTextarea);row.append(num,input);root.append(row)}
+ syncOptionTextarea();$("addOptionField").disabled=editorFieldCount>=30;$("addOptionField").textContent=editorFieldCount>=30?"Limite de 30 campos atingido":"＋ Adicionar campo · anúncio recompensado";
+}
+function readOptionFields(){return Array.from($("wheelOptionFields").querySelectorAll("input")).map(x=>x.value.trim()).filter(Boolean)}
+function syncOptionTextarea(){$("options").value=Array.from($("wheelOptionFields").querySelectorAll("input")).map(x=>x.value).join("\n")}
 function foodSvg(id){const shapes={pizza:'<path d="M16 24L84 24 56 88Q50 98 44 88Z" fill="#e7a43d" stroke="#a45b27" stroke-width="4"/><path d="M23 28L77 28 54 79Z" fill="#f9d65c"/><g fill="#d94d3e"><circle cx="43" cy="43" r="6"/><circle cx="61" cy="56" r="6"/><circle cx="47" cy="68" r="5"/></g>',sushi:'<rect x="12" y="28" width="76" height="46" rx="18" fill="#263b37"/><rect x="19" y="34" width="62" height="34" rx="14" fill="#fff"/><ellipse cx="50" cy="51" rx="23" ry="12" fill="#ef9869"/>',burger:'<path d="M14 47Q18 12 50 15Q82 12 86 47Z" fill="#dfa34e"/><path d="M17 49H83L76 61H24Z" fill="#70b45c"/><rect x="20" y="59" width="60" height="13" rx="6" fill="#82432d"/><path d="M20 73Q50 91 80 73Z" fill="#e5a24b"/>',temaki:'<path d="M18 22H82L58 88Q50 100 42 88Z" fill="#263b35"/><path d="M25 29H75L55 77Q50 83 45 77Z" fill="#f0d08b"/><path d="M28 29Q50 9 72 29" fill="#72b46c"/>',ramen:'<path d="M13 43Q50 58 87 43L78 81Q50 95 22 81Z" fill="#df7057"/><ellipse cx="50" cy="43" rx="37" ry="15" fill="#fff0c8"/><path d="M24 42Q40 22 54 42T79 42" stroke="#e5b64e" stroke-width="6" fill="none"/>',cake:'<path d="M17 43H83V82Q50 96 17 82Z" fill="#f18ba0"/><path d="M17 43Q33 28 50 43Q67 28 83 43" fill="#fff0dc"/><path d="M50 20V36" stroke="#fff" stroke-width="4"/>',ice:'<path d="M30 53H70L55 91Q50 98 45 91Z" fill="#c88b55"/><circle cx="38" cy="44" r="19" fill="#f29ca9"/><circle cx="62" cy="44" r="19" fill="#9b83d5"/><circle cx="50" cy="27" r="17" fill="#f3d36c"/>',fries:'<path d="M25 39L34 10 44 39 53 8 62 39 73 15 79 43" stroke="#e7b943" stroke-width="8" fill="none"/><path d="M20 42H80L72 88H28Z" fill="#e65d57"/>',taco:'<path d="M13 61Q22 14 50 18Q78 14 87 61Q50 84 13 61Z" fill="#e5ad49"/><path d="M22 57Q50 31 78 57" stroke="#70b45c" stroke-width="10" fill="none"/>',donut:'<circle cx="50" cy="50" r="36" fill="#c88b55"/><circle cx="50" cy="50" r="24" fill="#f18eaf"/><circle cx="50" cy="50" r="9" fill="#fff0d2"/>',hotdog:'<rect x="10" y="32" width="80" height="38" rx="19" fill="#e8b65f"/><rect x="19" y="39" width="62" height="24" rx="12" fill="#a64d37"/><path d="M22 46Q50 32 78 47" stroke="#f0d04e" stroke-width="5" fill="none"/>'};return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff0c8"/>'+(shapes[id]||shapes.pizza)+'</svg>'}function foodData(id){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(foodSvg(id))}function draw(){
  const n=current.length,c=350,step=Math.PI*2/n,stored=itemStore(),key=itemStoreKey();ctx.clearRect(0,0,700,700);
  for(let i=0;i<n;i++){
@@ -468,13 +433,13 @@ function foodSvg(id){const shapes={pizza:'<path d="M16 24L84 24 56 88Q50 98 44 8
  ctx.beginPath();ctx.arc(c,c,337,0,Math.PI*2);ctx.strokeStyle="#f7fbff";ctx.lineWidth=9;ctx.stroke();
 }
 function setOptions(items){const cleaned=items.map(x=>x.trim()).filter(Boolean).slice(0,30);if(cleaned.length<2){alert(words[lang].min);return false}current=cleaned;$("options").value=current.join("\n");$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";rotation=0;canvas.style.transition="none";canvas.style.transform="rotate(0deg)";draw();renderItemCustomizer();return true}
-function isTruthOrDare(){return activePreset===4;}function openWheelScreen(title){$("homeScreen").style.display="none";$("wheelScreen").style.display="block";$("activeWheelTitle").textContent=title||"Roleta";selectedWheelTitle=title||"Roleta";bestMode=false;$("bestOfThree").style.display=isTruthOrDare()?"none":"block";$("openWheelRanking").style.display=isTruthOrDare()?"none":"inline-flex";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";renderItemCustomizer();window.scrollTo(0,0)}
-function backHome(){ $("wheelScreen").style.display="none";$("homeScreen").style.display="block";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";window.scrollTo(0,0);if(window.AcrioAdMob&&window.AcrioAdMob.isNative()){let n=Number(localStorage.getItem("giraInterstitialCount")||0)+1;localStorage.setItem("giraInterstitialCount",String(n));if(n%3===0)window.AcrioAdMob.showInterstitial().catch(e=>console.warn("Interstitial indisponível",e));}}
+function isTruthOrDare(){return activePreset===4;}function openWheelScreen(title){$("bestProgress").style.display="none";$("homeScreen").style.display="none";$("wheelScreen").style.display="block";$("activeWheelTitle").textContent=title||"Roleta";selectedWheelTitle=title||"Roleta";bestMode=false;$("bestOfThree").style.display=isTruthOrDare()?"none":"block";$("openWheelRanking").style.display=isTruthOrDare()?"none":"inline-flex";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";renderItemCustomizer();window.scrollTo(0,0)}
+function backHome(){ $("bestProgress").style.display="none";$("wheelScreen").style.display="none";$("homeScreen").style.display="block";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";window.scrollTo(0,0);if(window.AcrioAdMob&&window.AcrioAdMob.isNative()){let n=Number(localStorage.getItem("giraInterstitialCount")||0)+1;localStorage.setItem("giraInterstitialCount",String(n));if(n%3===0)window.AcrioAdMob.showInterstitial().catch(e=>console.warn("Interstitial indisponível",e));}}
 function renderCats(){const root=$("categories");root.innerHTML="";presets.forEach((p,i)=>{const b=document.createElement("button");b.className="cat";const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=p.name[lang];small.textContent=p.desc[lang];b.append(strong,small);b.onclick=()=>{activePreset=i;selectedCustomIndex=-1;setOptions(p.items[lang]);$("options").value=current.join("\n");openWheelScreen(p.name[lang]);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active");beep(520)};root.appendChild(b)});renderCustomWheels()}
 function applyLanguage(){
  const t=words[lang],idx=lang==="en"?1:lang==="es"?2:0;document.documentElement.lang=lang==="pt"?"pt-BR":lang;
  $("headline").innerHTML=t.headline;$("subtitle").textContent=t.subtitle;$("spin").textContent=t.spin;$("chosenLabel").textContent=t.chosen;
- $("backResult").textContent=["← Voltar","← Back","← Volver"][idx];$("share").textContent=["Compartilhar","Share","Compartir"][idx];
+ $("backResult").textContent=["← Voltar","← Back","← Volver"][idx];
  $("chooseTitle").textContent=t.choose;$("openCustomWheel").textContent=["＋ Criar uma roleta personalizada","＋ Create a custom wheel","＋ Crear una ruleta personalizada"][idx];
  $("styleShopEntryTitle").textContent=["Clube do Giro","Spin Club","Club del Giro"][idx];
  $("styleShopEntryDesc").textContent=["Avatares, emojis e sons para personalizar","Avatars, emojis and sounds to customize","Avatares, emojis y sonidos para personalizar"][idx];
@@ -486,7 +451,7 @@ function applyLanguage(){
  $("iconShopDesc").textContent=["Escolha símbolos e figurinhas para usar nas opções das roletas.","Choose symbols and stickers to use in wheel options.","Elige símbolos y pegatinas para usar en las opciones de las ruletas."][idx];
  $("customTitle").textContent=lang==="en"?"Edit wheel options":lang==="es"?"Cambiar opciones":"Alterar opções";
  $("customHint").textContent=lang==="en"?"One option per line.":lang==="es"?"Una opción por línea.":"Uma opção por linha.";
- $("reset").textContent=t.restore;$("apply").textContent=t.apply;$("settingsTitle").textContent=t.settings;$("languageLabel").textContent=t.language;
+ $("reset").textContent=t.restore;$("apply").textContent=["Salvar alterações","Save changes","Guardar cambios"][idx];$("settingsTitle").textContent=t.settings;$("languageLabel").textContent=t.language;
  $("fontLabel").textContent=t.font;$("fontHint").textContent=t.fontHint;$("soundLabel").textContent=t.sound;$("soundHint").textContent=t.soundHint;
  $("volumeLabel").textContent=t.volume;$("closeSettings").textContent="✕";$("closeSettings2").textContent=t.close;$("saveSettings").textContent=t.apply;$("footer").textContent=t.footer;
  $("customModalTitle").textContent=["Criar roleta personalizada","Create a custom wheel","Crear una ruleta personalizada"][idx];
@@ -509,22 +474,24 @@ function spin(){
   const cfg=((itemStore()[itemStoreKey()]||{})[lastWinner]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
   lastWinnerIcon=food?food.symbol:"🎉";$("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
   if(isTruthOrDare()){$("truthDareResult").textContent=lastWinner;$("truthDareResult").style.display="block";}else{$("result").classList.add("show");}
-  busy=false;$("spin").disabled=false;if(!bestMode)recordWheelResult(lastWinner,"single");
+  busy=false;$("spin").disabled=false;if(!bestMode)lastSingleEntryId=recordWheelResult(lastWinner,"single");
  },4100);
 }
 function openSettings(){$("settingsModal").classList.add("open");beep(500,.08)}
 function closeSettings(){$("settingsModal").classList.remove("open")}
 function openCustomModal(){$("customWheelModal").classList.add("open");$("customWheelStatus").textContent="";beep(560,.08)}
 function closeCustomModal(){$("customWheelModal").classList.remove("open")}
-$("spin").onclick=spin;$("backResult").onclick=()=>{$("result").classList.remove("show");if(bestMode){bestMode=false;current=bestOriginalOptions.slice();draw();$("chosenLabel").textContent=words[lang].chosen}};$("openSettings").onclick=openSettings;$("openCustomWheel").onclick=openCustomModal;$("closeCustomWheel").onclick=closeCustomModal;$("cancelCustomWheel").onclick=closeCustomModal;$("customWheelModal").addEventListener("click",e=>{if(e.target===$("customWheelModal"))closeCustomModal()});$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
+$("spin").onclick=spin;$("backResult").onclick=()=>{$("result").classList.remove("show");if(bestMode){bestMode=false;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";current=bestOriginalOptions.slice();draw();$("chosenLabel").textContent=words[lang].chosen}};$("openSettings").onclick=openSettings;$("openCustomWheel").onclick=openCustomModal;$("closeCustomWheel").onclick=closeCustomModal;$("cancelCustomWheel").onclick=closeCustomModal;$("customWheelModal").addEventListener("click",e=>{if(e.target===$("customWheelModal"))closeCustomModal()});$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
 $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings()});
-$("apply").onclick=()=>{const values=$("options").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);if(setOptions(values)){if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}$("wheelOptionsEditor").style.display="none";renderCustomWheels();beep(620)}};
-$("reset").onclick=()=>{if(selectedCustomIndex>=0){setOptions(customWheels[selectedCustomIndex].items);$("options").value=current.join("\n")}else if(activePreset>=0){setOptions(presets[activePreset].items[lang]);$("options").value=current.join("\n")}beep(520)};
+$("apply").onclick=()=>{const values=readOptionFields().slice(0,30);if(setOptions(values)){if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}$("wheelOptionsEditor").style.display="none";renderCustomWheels();beep(620)}};
+$("reset").onclick=()=>{if(selectedCustomIndex>=0){setOptions(customWheels[selectedCustomIndex].items)}else if(activePreset>=0){setOptions(presets[activePreset].items[lang])}editorFieldCount=6;renderOptionFields(current);beep(520)};
+$("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{const values=Array.from($("wheelOptionFields").querySelectorAll("input")).map(x=>x.value);editorFieldCount=Math.min(30,editorFieldCount+1);renderOptionFields(values);const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
 $("backHome").onclick=backHome;
 $("editWheel").onclick=()=>{
  const editor=$("wheelOptionsEditor"),opening=editor.style.display==="none"||getComputedStyle(editor).display==="none";
  if(opening){
   $("options").value=current.join("\n");
+  editorFieldCount=6;renderOptionFields(current);
   editor.style.display="block";
   renderItemCustomizer();
   setTimeout(()=>{editor.scrollIntoView({behavior:"smooth",block:"start"});$("options").focus({preventScroll:true})},80);
@@ -532,37 +499,6 @@ $("editWheel").onclick=()=>{
   editor.style.display="none";
  }
  beep(520);
-};
-function createResultImageFile(){
- const card=document.createElement("canvas");card.width=1080;card.height=1350;const c=card.getContext("2d");
- const bg=c.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#203f91");bg.addColorStop(.55,"#142653");bg.addColorStop(1,"#08132f");c.fillStyle=bg;c.fillRect(0,0,1080,1350);
- c.fillStyle="#5ce2cb";c.globalAlpha=.18;c.beginPath();c.arc(140,170,210,0,Math.PI*2);c.fill();c.fillStyle="#ff719d";c.beginPath();c.arc(960,1140,250,0,Math.PI*2);c.fill();c.globalAlpha=1;
- c.strokeStyle="#ffffffaa";c.lineWidth=8;c.beginPath();c.roundRect(48,48,984,1254,54);c.stroke();c.textAlign="center";c.fillStyle="#ffffff";c.font="900 58px system-ui";c.fillText("GIRA & DECIDE",540,180);
- c.fillStyle="#ffda70";c.font="bold 42px system-ui";c.fillText(lang==="en"?"THE WHEEL CHOSE":lang==="es"?"LA RULETA ELIGIÓ":"A ROLETA ESCOLHEU",540,300);
- c.font="220px 'Noto Color Emoji','Apple Color Emoji',sans-serif";c.fillText(lastWinnerIcon||"🎉",540,650);
- const lines=String(lastWinner||"").split("\\n");c.fillStyle="#ffffff";c.font="900 66px system-ui";let y=820;
- for(const line of lines.slice(0,3)){const value=line.length>22?line.slice(0,21)+"…":line;c.fillText(value,540,y);y+=86}
- c.fillStyle="#c9d8ff";c.font="32px system-ui";c.fillText("ACRIO INNOVATION",540,1190);
- const data=card.toDataURL("image/png"),raw=atob(data.split(",")[1]),bytes=new Uint8Array(raw.length);
- for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
- return new File([bytes],"gira-e-decide-resultado.png",{type:"image/png"});
-}
-$("share").onclick=()=>{
- try{
-  const file=createResultImageFile(),title="Gira e Decide";
-  if(navigator.share){
-   if(!navigator.canShare||navigator.canShare({files:[file]})){
-    const sharing=navigator.share({title,files:[file]});
-    sharing.catch(async e=>{if(e&&e.name!=="AbortError")try{await navigator.share({title,text:(lastWinner||"Resultado da roleta")+" — Gira e Decide"});}catch(_){}});
-    return;
-   }
-   navigator.share({title,text:(lastWinner||"Resultado da roleta")+" — Gira e Decide"}).catch(()=>{});
-   return;
-  }
-  const textToCopy=(lastWinner||"Resultado da roleta")+" — Gira e Decide";
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(textToCopy).then(()=>alert(lang==="en"?"Sharing is unavailable here. Result copied; paste it into your app.":lang==="es"?"No se puede compartir aquí. Resultado copiado; pégalo en tu aplicación.":"O compartilhamento de imagem não está disponível neste aparelho. Resultado copiado; cole no aplicativo desejado."));}
-  else alert(lang==="en"?"Sharing is not supported on this device.":lang==="es"?"Este dispositivo no admite compartir.":"Este aparelho não oferece compartilhamento por aqui.");
- }catch(e){alert(lang==="en"?"Could not prepare the result for sharing.":lang==="es"?"No se pudo preparar el resultado para compartir.":"Não foi possível preparar o resultado para compartilhar.");}
 };
 $("language").onchange=e=>{lang=e.target.value;applyLanguage();localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));beep(600)};$("fontSize").oninput=e=>{document.documentElement.style.setProperty("--scale",e.target.value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:e.target.value,soundOn,volume}))};$("soundToggle").onchange=e=>{soundOn=e.target.checked;localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));if(soundOn)beep(660)};$("volume").oninput=e=>{volume=Number(e.target.value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}))};
 $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($("volume").value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));closeSettings();beep(720);};
@@ -596,54 +532,58 @@ function createCustomWheel(){
  });
 }
 function renderCustomWheels(){let root=$("categories");root.querySelectorAll("[data-custom]").forEach(x=>x.remove());customWheels.forEach((w,i)=>{const b=document.createElement("button");b.className="cat";b.dataset.custom=i;const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=w.name;small.textContent=lang==="en"?"Saved custom wheel":lang==="es"?"Ruleta personalizada guardada":"Roleta personalizada salva";b.append(strong,small);b.onclick=()=>{selectedCustomIndex=i;activePreset=-1;setOptions(w.items);$("options").value=w.items.join("\n");$("customWheelNameMain").value=w.name;openWheelScreen(w.name);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active")};root.appendChild(b)})}
-let bestOriginalOptions=[],bestFirstResult="";
-function startBestOfThree(){
+let bestOriginalOptions=[],bestFirstResult="",lastSingleEntryId=null;
+function showBestRoundIntro(number){
+ const overlay=$("bestRoundOverlay");$("bestRoundNumber").textContent=String(number);$("bestRoundTitle").textContent=number===2?"SEGUNDA RODADA":"TERCEIRA RODADA";$("bestRoundHint").textContent="Prepare-se para o próximo giro!";
+ overlay.classList.add("show");overlay.setAttribute("aria-hidden","false");
+ return new Promise(resolve=>setTimeout(()=>{overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");setTimeout(resolve,350)},2300));
+}
+function updateBestProgress(results){const root=$("bestProgress");root.innerHTML="";results.forEach((value,index)=>{const item=document.createElement("span");item.textContent=(index+1)+" — "+value;root.append(item)});root.style.display="flex"}
+function removePendingSingleResult(){if(!lastSingleEntryId)return;const rows=readWheelHistory().filter(x=>x.id!==lastSingleEntryId);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows));lastSingleEntryId=null}
+async function startBestOfThree(){
  if(isTruthOrDare())return;
- if(!lastWinner||!current.includes(lastWinner)){
-  alert(lang==="en"?"Spin the wheel first, then choose Best of Three.":lang==="es"?"Primero gira la ruleta y luego elige Mejor de Tres.":"Gire a roleta primeiro e depois escolha Melhor de Três.");
-  return;
- }
+ if(!lastWinner||!current.includes(lastWinner)){alert(lang==="en"?"Spin the wheel first, then choose Best of Three.":lang==="es"?"Primero gira la ruleta y luego elige Mejor de Tres.":"Gire a roleta primeiro e depois escolha Melhor de Três.");return}
  bestOriginalOptions=current.slice();bestFirstResult=lastWinner;
- rewardTestGate(()=>{
-  bestMode=true;$("result").classList.remove("show");
-  $("chosenLabel").textContent=lang==="en"?"Best of Three · round 2 of 3":lang==="es"?"Mejor de Tres · ronda 2 de 3":"Melhor de Três · rodada 2 de 3";
-  spinBestRound(bestOriginalOptions,secondResult=>{
-   const finalists=[bestFirstResult,secondResult].filter((v,i,a)=>a.indexOf(v)===i);
-   if(finalists.length===1){finalizeBest(finalists[0],finalists);return}
-   $("chosenLabel").textContent=lang==="en"?"Best of Three · final round":lang==="es"?"Mejor de Tres · ronda final":"Melhor de Três · rodada final";
-   spinBestRound(finalists,champ=>finalizeBest(champ,finalists));
-  });
+ rewardTestGate(async()=>{
+  removePendingSingleResult();bestMode=true;busy=true;$("spin").disabled=true;$("result").classList.remove("show");
+  const results=[bestFirstResult];updateBestProgress(results);
+  await showBestRoundIntro(2);
+  const second=await spinBestRound(bestOriginalOptions);results.push(second);updateBestProgress(results);
+  await showBestRoundIntro(3);
+  const third=await spinBestRound(bestOriginalOptions);results.push(third);updateBestProgress(results);
+  const tally={};results.forEach(x=>tally[x]=(tally[x]||0)+1);const max=Math.max(...Object.values(tally)),leaders=Object.keys(tally).filter(x=>tally[x]===max);
+  const champion=leaders.length===1?leaders[0]:leaders[Math.floor(Math.random()*leaders.length)];
+  finalizeBest(champion,results,leaders.length>1);
  });
 }
-function spinBestRound(items,onComplete){
+function spinBestRound(items){
  current=items.slice();draw();busy=true;$("spin").disabled=true;$("result").classList.remove("show");
- const winnerIndex=Math.floor(Math.random()*current.length),slice=360/current.length,target=360-(winnerIndex*slice+slice/2);
- rotation+=1800+target-(rotation%360);canvas.style.transition="transform 4s cubic-bezier(.12,.72,.12,1)";canvas.style.transform="rotate("+rotation+"deg)";playSpinSequence();
- setTimeout(()=>{
-  const picked=current[winnerIndex];lastWinner=picked;roundCount++;
-  const cfg=((itemStore()[itemStoreKey()]||{})[picked]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
-  lastWinnerIcon=food?food.symbol:"🎉";busy=false;$("spin").disabled=false;
-  if(typeof onComplete==="function")onComplete(picked);
- },4100);
+ const winnerIndex=Math.floor(Math.random()*current.length),picked=current[winnerIndex],slice=360/current.length,target=360-(winnerIndex*slice+slice/2);
+ rotation+=1980+target-(rotation%360);canvas.style.transition="transform 4.4s cubic-bezier(.12,.72,.12,1)";canvas.style.transform="rotate("+rotation+"deg)";playSpinSequence();
+ return new Promise(resolve=>setTimeout(()=>{lastWinner=picked;roundCount++;const cfg=((itemStore()[itemStoreKey()]||{})[picked]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);lastWinnerIcon=food?food.symbol:"🎉";busy=false;$("spin").disabled=false;resolve(picked)},4500));
 }
-function finalizeBest(champ,finalists){
- current=finalists.slice();draw();
- $("winner").textContent=champ+" · "+(lang==="en"?"WINNER":lang==="es"?"GANADOR":"VENCEDOR");
- lastWinner=champ;
- const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);
- lastWinnerIcon=food?food.symbol:"🏆";
+function finalizeBest(champ,results,tied){
+ current=bestOriginalOptions.slice();draw();$("winner").textContent=champ+" · "+(lang==="en"?"WINNER":lang==="es"?"GANADOR":"VENCEDOR");lastWinner=champ;
+ const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);lastWinnerIcon=food?food.symbol:"🏆";
  $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
- $("winnerCaption").textContent=lang==="en"?"Final winner between "+finalists.join(" and "):lang==="es"?"Ganador final entre "+finalists.join(" y "):"Vencedor final entre "+finalists.join(" e ");
- $("chosenLabel").textContent=lang==="en"?"Best of Three · final result":lang==="es"?"Mejor de Tres · resultado final":"Melhor de Três · resultado final";
- $("result").classList.add("show");bestMode=true;if(!isTruthOrDare())recordWheelResult(champ,"best3");
+ $("winnerCaption").textContent=(tied?"Empate nas rodadas; desempate entre: "+results.filter((v,i,a)=>a.indexOf(v)===i).join(", ")+". ":"")+"Escolhido através do Melhor de três.";
+ $("chosenLabel").textContent="Melhor de Três · resultado final";$("result").classList.add("show");bestMode=true;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";
+ if(!isTruthOrDare())recordWheelResult(champ,"best3");
 }
 const HISTORY_KEY="giraWheelHistory";
 function readWheelHistory(){try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(data)?data:[]}catch(e){return[]}}
-function recordWheelResult(winner,mode){if(isTruthOrDare()||!winner)return;const entry={id:Date.now()+"-"+Math.random().toString(36).slice(2,8),date:new Date().toISOString(),wheel:selectedWheelTitle||"Roleta",mode,winner};const rows=readWheelHistory();rows.push(entry);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(-2000)));}
+function recordWheelResult(winner,mode){if(isTruthOrDare()||!winner)return null;const entry={id:Date.now()+"-"+Math.random().toString(36).slice(2,8),date:new Date().toISOString(),wheel:selectedWheelTitle||"Roleta",mode,winner};const rows=readWheelHistory();rows.push(entry);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(-2000)));return entry.id}
 let rankingPeriod="week";
 function openWheelRanking(){if(isTruthOrDare())return;$("historyTitle").textContent=(lang==="en"?"🏆 Ranking: ":lang==="es"?"🏆 Clasificación: ":"🏆 Ranking: ")+(selectedWheelTitle||"Roleta");rankingPeriod="week";$("weekRank").className="small";$("monthRank").className="small secondary";renderRanking();$("historyModal").classList.add("open")}
 function closeHistory(){$("historyModal").classList.remove("open")}
-function renderRanking(){const now=new Date(),start=rankingPeriod==="week"?new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)):new Date(now.getFullYear(),now.getMonth(),1);start.setHours(0,0,0,0);const rows=readWheelHistory().filter(x=>x.wheel===(selectedWheelTitle||"Roleta")&&new Date(x.date)>=start);const counts={};rows.forEach(x=>{const key=x.winner||"";if(key)counts[key]=(counts[key]||0)+1});const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));const root=$("rankingContent");root.innerHTML="";if(!sorted.length){root.innerHTML='<div class="history-empty">Ainda não há resultados para esta roleta neste período.</div>';return;}sorted.forEach(([winner,count],i)=>{const el=document.createElement("div");el.className="rank-row";const label=document.createElement("strong"),value=document.createElement("b");label.textContent=(i+1)+". "+winner;value.textContent=count+" "+(lang==="en"?(count===1?"time":"times"):lang==="es"?(count===1?"vez":"veces"):(count===1?"vez":"vezes"));el.append(label,value);root.appendChild(el)});}
+function renderRanking(){
+ const now=new Date(),start=rankingPeriod==="week"?new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7)):new Date(now.getFullYear(),now.getMonth(),1);start.setHours(0,0,0,0);
+ const rows=readWheelHistory().filter(x=>x.wheel===(selectedWheelTitle||"Roleta")&&new Date(x.date)>=start),counts={};
+ rows.forEach(x=>{const key=x.winner||"";if(!key)return;if(!counts[key])counts[key]={total:0,single:0,best3:0};counts[key].total++;if(x.mode==="best3")counts[key].best3++;else counts[key].single++});
+ const sorted=Object.entries(counts).sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0])),root=$("rankingContent");root.innerHTML="";
+ if(!sorted.length){root.innerHTML='<div class="history-empty">Ainda não há resultados para esta roleta neste período.</div>';return}
+ sorted.forEach(([winner,data],i)=>{const el=document.createElement("div"),label=document.createElement("strong"),value=document.createElement("b"),detail=document.createElement("small");el.className="rank-row";label.textContent=(i+1)+". "+winner;value.textContent=data.total+" "+(data.total===1?"vitória":"vitórias");const modes=[];if(data.single)modes.push(data.single+" "+(data.single===1?"Rodada única":"Rodadas únicas"));if(data.best3)modes.push(data.best3+" Melhor de três");detail.textContent=modes.join(" · ");detail.style.cssText="display:block;color:#c2cdec;font-size:12px;margin-top:5px";el.append(label,value,detail);root.appendChild(el)});
+}
 $("openWheelRanking").onclick=openWheelRanking;$("closeHistory").onclick=closeHistory;$("historyModal").addEventListener("click",e=>{if(e.target===$("historyModal"))closeHistory()});$("weekRank").onclick=()=>{rankingPeriod="week";$("weekRank").className="small";$("monthRank").className="small secondary";renderRanking()};$("monthRank").onclick=()=>{rankingPeriod="month";$("monthRank").className="small";$("weekRank").className="small secondary";renderRanking()};
 $("createWheel").onclick=createCustomWheel;
 $("bestOfThree").onclick=startBestOfThree;
