@@ -68,7 +68,7 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 </style>
 </head>
 <body><main class="app">
-<header><div class="brand"><span class="brand-icon" id="brandIcon">🎡</span><span class="brand-avatar" id="brandAvatar">😎</span><div>GIRA <span>&</span> DECIDE</div></div><button class="settings" id="openSettings" aria-label="Configurações" title="Configurações">⚙</button></header>
+<header><div class="brand"><div>GIRA <span>&</span> DECIDE</div></div><button class="settings" id="openSettings" aria-label="Configurações" title="Configurações">⚙</button></header>
 <h1 id="headline">A decisão está<br><span class="accent">na ponta da roda!</span></h1><p class="sub" id="subtitle">Escolha uma roleta, personalize se quiser e deixe a diversão decidir.</p>
 <section class="home-choices" id="homeScreen"><div class="section-title" id="chooseTitle">🎉 Escolha uma roleta</div><div class="categories" id="categories"></div><button class="custom-entry small" id="openCustomWheel">＋ Criar roleta personalizada</button><button class="style-entry" id="openStyleShop"><span class="style-entry-icon">✦</span><span><b id="styleShopEntryTitle">Clube do Giro</b><small id="styleShopEntryDesc">Avatares, ícones e sons para personalizar</small></span><span class="style-entry-arrow">›</span></button></section>
 <section id="wheelScreen" style="display:none"><div class="row" style="margin:0 0 14px"><button class="small secondary" id="backHome">← Voltar</button><button type="button" class="small secondary" id="editWheel">✏️ Alterar opções</button><button class="small secondary" id="openWheelRanking" style="display:none">🏆 Ranking</button></div><div class="section-title" id="activeWheelTitle">Roleta</div>
@@ -88,8 +88,8 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 <div class="field"><label for="volume" id="volumeLabel">Volume</label><input id="volume" type="range" min="0" max="1" step="0.1" value="0.5"></div>
 <div class="modal-actions"><button class="secondary" id="closeSettings2">Fechar</button><button id="saveSettings">Salvar ajustes</button></div></section></div>
 <div class="modal-backdrop" id="styleShopModal" role="dialog" aria-modal="true" aria-labelledby="styleShopTitle"><section class="modal style-modal"><div class="modal-head"><div><h2 id="styleShopTitle">✦ Clube do Giro</h2><p class="hint" id="styleShopSubtitle">Sua diversão, seu estilo!</p></div><button class="close" id="closeStyleShop" aria-label="Fechar">✕</button></div>
-<section class="shop-section"><h3 id="avatarShopHeading">Ícone do aplicativo</h3><p class="hint" id="avatarShopDesc">Escolha a fotinha que vai representar o Gira e Decide. Três opções gratuitas; as demais são desbloqueadas com anúncio.</p><div class="shop-grid" id="avatarShopList"></div></section>
-<section class="shop-section"><h3 id="iconShopHeading">Figurinhas de comida</h3><p class="hint" id="iconShopDesc">Pizzas, comida japonesa e outras ilustrações para as roletas.</p><div class="shop-grid" id="iconShopList"></div></section>
+<section class="shop-section"><h3 id="avatarShopHeading">👥 Pessoas e avatares</h3><p class="hint" id="avatarShopDesc">Escolha pessoas e avatares para personalizar sua experiência no Clube do Giro.</p><div class="shop-grid" id="avatarShopList"></div></section>
+<section class="shop-section"><h3 id="iconShopHeading">✦ Símbolos e figurinhas</h3><p class="hint" id="iconShopDesc">Escolha símbolos e figurinhas para usar nas opções das roletas.</p><div class="shop-grid" id="iconShopList"></div></section>
 <section class="shop-section sound-shop"><h3 id="soundShopTitle">🎵 Sons da roleta</h3><p class="hint" id="soundShopHint">Desbloqueie novos sons com anúncio recompensado de teste. Eles ficam salvos neste aparelho.</p><div class="field"><label for="soundStyle" id="soundStyleLabel">Som selecionado</label><select class="sound-select" id="soundStyle"></select><button class="small secondary" id="previewSound" style="width:100%;margin-top:9px">▶ Ouvir prévia</button></div><div id="soundShopList"></div></section>
 <div class="modal-actions"><button class="secondary" id="closeStyleShop2">Fechar</button></div></section></div>
 <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><section class="modal"><div class="modal-head"><h2 id="historyTitle">🏆 Ranking</h2><button class="close" id="closeHistory" aria-label="Fechar">✕</button></div><div class="row"><button class="small" id="weekRank">Semana</button><button class="small secondary" id="monthRank">Mês</button></div><div id="rankingContent" style="margin-top:14px"></div><p class="hint" id="historyNote" style="margin-top:14px">Ranking desta roleta. Os dados ficam salvos somente neste aparelho.</p></section></div>
@@ -304,8 +304,8 @@ function avatarSvg(id){const tone=id==="afro"?"#a96e50":id==="boy"?"#d99a73":"#f
   b.onclick=()=>{
    const choose=()=>{if(!owned){const storedKeys=readStored(storageKey+"Unlocked",[]),keys=Array.isArray(storedKeys)?storedKeys:[];if(!keys.includes(item.id))keys.push(item.id);localStorage.setItem(storageKey+"Unlocked",JSON.stringify(keys))}
     localStorage.setItem(storageKey,item.id);
-    if(storageKey==="giraAvatar"){$("brandAvatar").textContent=item.symbol;selectedAvatar=item.id}
-    else{$("brandIcon").textContent=item.symbol;selectedIcon=item.id}
+    if(storageKey==="giraAvatar"){selectedAvatar=item.id}
+    else{selectedIcon=item.id}
     drawShopItems(items,rootId,selectedKey,storageKey);
    };
    if(!owned)rewardTestGate(choose);else choose();
@@ -315,7 +315,7 @@ function avatarSvg(id){const tone=id==="afro"?"#a96e50":id==="boy"?"#d99a73":"#f
 function renderStyleShop(){
  drawShopItems(avatarCatalog,"avatarShopList","selectedAvatar","giraAvatar");drawShopItems(iconCatalog,"iconShopList","selectedIcon","giraIcon");
  const avatar=avatarCatalog.find(x=>x.id===selectedAvatar)||avatarCatalog[0],food=iconCatalog.find(x=>x.id===selectedIcon)||iconCatalog[0];if(!avatarCatalog.some(x=>x.id===selectedAvatar)){selectedAvatar=avatar.id;localStorage.setItem("giraAvatar",avatar.id)}
- $("brandAvatar").textContent=avatar.symbol;$("brandIcon").textContent=food.symbol;renderSoundShop();
+ renderSoundShop();
 }
 $("openStyleShop").onclick=()=>{$("styleShopModal").classList.add("open");renderStyleShop();beep(540,.08)};
 $("closeStyleShop").onclick=()=> $("styleShopModal").classList.remove("open");
@@ -397,10 +397,10 @@ function applyLanguage(){
  $("styleShopEntryDesc").textContent=["Avatares, emojis e sons para personalizar","Avatars, emojis and sounds to customize","Avatares, emojis y sonidos para personalizar"][idx];
  $("styleShopTitle").textContent=["✦ Clube do Giro","✦ Spin Club","✦ Club del Giro"][idx];
  $("styleShopSubtitle").textContent=["Sua diversão, seu estilo!","Your fun, your style!","¡Tu diversión, tu estilo!"][idx];
- $("avatarShopHeading").textContent=["Ícone do aplicativo","App icon","Ícono de la aplicación"][idx];
- $("avatarShopDesc").textContent=["Escolha a fotinha do aplicativo. Três opções gratuitas; as demais são desbloqueadas com anúncio.","Choose your app icon. Three options are free; unlock the rest with an ad.","Elige el ícono de la aplicación. Tres opciones gratis; desbloquea las demás con un anuncio."][idx];
- $("iconShopHeading").textContent=["Figurinhas e emojis","Stickers and emojis","Pegatinas y emojis"][idx];
- $("iconShopDesc").textContent=["Emojis coloridos para as opções da roleta.","Colorful emojis for wheel options.","Emojis coloridos para las opciones de la ruleta."][idx];
+ $("avatarShopHeading").textContent=["👥 Pessoas e avatares","👥 People and avatars","👥 Personas y avatares"][idx];
+ $("avatarShopDesc").textContent=["Escolha pessoas e avatares para personalizar sua experiência no Clube do Giro.","Choose people and avatars to customize your Spin Club experience.","Elige personas y avatares para personalizar tu experiencia en el Club del Giro."][idx];
+ $("iconShopHeading").textContent=["✦ Símbolos e figurinhas","✦ Symbols and stickers","✦ Símbolos y pegatinas"][idx];
+ $("iconShopDesc").textContent=["Escolha símbolos e figurinhas para usar nas opções das roletas.","Choose symbols and stickers to use in wheel options.","Elige símbolos y pegatinas para usar en las opciones de las ruletas."][idx];
  $("customTitle").textContent=lang==="en"?"Edit wheel options":lang==="es"?"Cambiar opciones":"Alterar opções";
  $("customHint").textContent=lang==="en"?"One option per line.":lang==="es"?"Una opción por línea.":"Uma opção por linha.";
  $("reset").textContent=t.restore;$("apply").textContent=t.apply;$("settingsTitle").textContent=t.settings;$("languageLabel").textContent=t.language;
