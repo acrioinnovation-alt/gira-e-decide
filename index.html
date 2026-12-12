@@ -537,13 +537,14 @@ function rewardTestGate(onComplete){
    if(typeof onComplete==="function")onComplete();
   }).catch(err=>{
    console.warn("Anúncio recompensado não concluído",err);
+   if(bestAdPending){bestAdPending=false;busy=false;$("spin").disabled=false}
    alert(lang==="en"?"The test ad could not be completed. Please try again.":lang==="es"?"No se pudo completar el anuncio de prueba. Inténtalo de nuevo.":"O anúncio de teste não foi concluído ou não carregou. Tente novamente.");
   }).finally(()=>{if(button)button.disabled=false});
   return;
  }
  pendingRewardAction=onComplete;$("rewardTestModal").classList.add("open");
 }
-function closeRewardTest(){$("rewardTestModal").classList.remove("open");pendingRewardAction=null}
+function closeRewardTest(){$("rewardTestModal").classList.remove("open");pendingRewardAction=null;if(bestAdPending){bestAdPending=false;busy=false;$("spin").disabled=false}}
 $("rewardCancel").onclick=closeRewardTest;$("rewardCancelTop").onclick=closeRewardTest;
 $("rewardTestModal").addEventListener("click",e=>{if(e.target===$("rewardTestModal"))closeRewardTest()});
 $("rewardComplete").onclick=()=>{const action=pendingRewardAction;pendingRewardAction=null;$("rewardTestModal").classList.remove("open");if(typeof action==="function")action()};
@@ -557,7 +558,7 @@ function createCustomWheel(){
  });
 }
 function renderCustomWheels(){let root=$("categories");root.querySelectorAll("[data-custom]").forEach(x=>x.remove());customWheels.forEach((w,i)=>{const b=document.createElement("button");b.className="cat";b.dataset.custom=i;const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=w.name;small.textContent=lang==="en"?"Saved custom wheel":lang==="es"?"Ruleta personalizada guardada":"Roleta personalizada salva";b.append(strong,small);b.onclick=()=>{selectedCustomIndex=i;activePreset=-1;setOptions(w.items);$("options").value=w.items.join("\n");$("customWheelNameMain").value=w.name;openWheelScreen(w.name);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active")};root.appendChild(b)})}
-let bestOriginalOptions=[],bestFirstResult="",lastSingleEntryId=null;
+let bestOriginalOptions=[],bestFirstResult="",lastSingleEntryId=null,bestAdPending=false;
 function showBestRoundIntro(number){
  const overlay=$("bestRoundOverlay");$("bestRoundNumber").textContent=String(number);$("bestRoundTitle").textContent=number===2?"SEGUNDA RODADA":"TERCEIRA RODADA";$("bestRoundHint").textContent="Prepare-se para o próximo giro!";
  overlay.classList.add("show");overlay.setAttribute("aria-hidden","false");
@@ -566,18 +567,26 @@ function showBestRoundIntro(number){
 function updateBestProgress(results){const root=$("bestProgress");root.innerHTML="";results.forEach((value,index)=>{const item=document.createElement("span");item.textContent=(index+1)+" — "+value;root.append(item)});root.style.display="flex"}
 function removePendingSingleResult(){if(!lastSingleEntryId)return;const rows=readWheelHistory().filter(x=>x.id!==lastSingleEntryId);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows));lastSingleEntryId=null}
 async function startBestOfThree(){
- if(isTruthOrDare())return;
+ if(isTruthOrDare()||bestAdPending||bestMode||busy)return;
  if(!lastWinner||!current.includes(lastWinner)){alert(lang==="en"?"Spin the wheel first, then choose Best of Three.":lang==="es"?"Primero gira la ruleta y luego elige Mejor de Tres.":"Gire a roleta primeiro e depois escolha Melhor de Três.");return}
  bestOriginalOptions=current.slice();bestFirstResult=lastWinner;
+ // Um único anúncio libera toda a partida: o 2º e o 3º giros não chamam anúncios.
+ bestAdPending=true;busy=true;$("spin").disabled=true;
  rewardTestGate(async()=>{
+  bestAdPending=false;
   removePendingSingleResult();bestMode=true;busy=true;$("spin").disabled=true;$("result").classList.remove("show");
   const results=[bestFirstResult];updateBestProgress(results);
+  // O 2º giro só começa depois que a recompensa do anúncio foi confirmada.
   await showBestRoundIntro(2);
   const second=await spinBestRound(bestOriginalOptions);results.push(second);updateBestProgress(results);
+  // O 3º giro segue diretamente, sem solicitar outro anúncio.
   busy=true;$("spin").disabled=true;
   await showBestRoundIntro(3);
   const third=await spinBestRound(bestOriginalOptions);results.push(third);updateBestProgress(results);
-  const tally={};results.forEach(x=>tally[x]=(tally[x]||0)+1);const max=Math.max(...Object.values(tally)),leaders=Object.keys(tally).filter(x=>tally[x]===max);
+  // A apuração usa exclusivamente os resultados realmente sorteados nas três rodadas.
+  const tally={};results.forEach(value=>{tally[value]=(tally[value]||0)+1});
+  const max=Math.max(...Object.values(tally));
+  const leaders=Object.keys(tally).filter(value=>tally[value]===max);
   const champion=leaders.length===1?leaders[0]:leaders[Math.floor(Math.random()*leaders.length)];
   finalizeBest(champion,results,leaders.length>1);
  });
