@@ -78,6 +78,11 @@ body.has-admob-banner .modal{max-height:calc(90vh - 90px)}
 .wheel-option-fields{display:grid;gap:12px;margin:12px 0}.wheel-option-field{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;padding:11px;background:#0d1d45;border:1px solid #526ba8;border-radius:15px}.wheel-option-field>span{display:grid;place-items:center;min-width:32px;height:32px;border-radius:10px;background:#263d76;color:#fff;font-weight:900;grid-row:span 2}.wheel-option-field input{min-width:0;width:100%;padding:11px;border-radius:10px;background:#172b5b;color:#fff;border:1px solid #637bb4;font:inherit}.option-icon-button{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border-radius:10px;background:#263d76;color:#fff;box-shadow:none;border:1px solid #637bb4;text-align:left;font-size:14px}.option-icon-button .icon-preview{font-size:23px}.option-editor-screen{padding-bottom:22px}.apply-options{width:100%;margin-top:14px;padding:17px;font-size:18px}
 .best-progress{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 4px;padding:10px;border-radius:13px;background:#0b1a3d;border:1px solid #ffffff25}.best-progress span{font-size:12px;font-weight:800;color:#fff;background:#263d76;border-radius:9px;padding:7px 9px}
 .best-round-overlay{display:none;position:fixed;inset:0;z-index:90;align-items:center;justify-content:center;padding:24px;background:#020817d9;backdrop-filter:blur(7px)}.best-round-overlay.show{display:flex;animation:roundFade .28s ease-out both}.best-round-box{width:min(88vw,350px);padding:28px 20px;text-align:center;border-radius:28px;background:linear-gradient(145deg,#274a9a,#101f4d);border:2px solid #7cebdc;box-shadow:0 24px 80px #000c;animation:roundPop .45s cubic-bezier(.18,.9,.25,1.2) both}.best-round-box span{display:block;font-size:clamp(100px,30vw,150px);line-height:.95;font-weight:1000;color:#ffda70;text-shadow:0 8px 25px #0008}.best-round-box strong{display:block;font-size:22px;margin:12px 0 6px;color:#fff}.best-round-box small{color:#d7e5ff;font-size:14px}@keyframes roundFade{from{opacity:0}to{opacity:1}}@keyframes roundPop{from{transform:scale(.72) rotate(-5deg);opacity:.2}to{transform:scale(1) rotate(0);opacity:1}}
+
+/* CTA claro para desbloqueio por anúncio, sem depender de uma confirmação escondida. */
+.shop-item .shop-unlock-cta{display:block;width:100%;margin-top:8px;padding:8px 5px;border-radius:10px;background:linear-gradient(100deg,#5cf0dc,#a0f7dc);color:#09204a;font-size:10px;font-weight:1000;line-height:1.25;letter-spacing:.25px;text-align:center;box-shadow:0 3px 10px #38cdb044}
+.shop-item.locked{border:1px solid #86e9dc;background:linear-gradient(155deg,#243f78,#172b59)}
+.shop-item.locked .shop-symbol{filter:drop-shadow(0 4px 7px #0007)}
 </style>
 </head>
 <body><main class="app">
@@ -345,12 +350,15 @@ function drawShopItems(items,rootId,selectedKey,storageKey){
  items.forEach(item=>{
   const isOwnedNow=()=>{const saved=readStored(storageKey+"Unlocked",[]);return item.free||(Array.isArray(saved)&&saved.includes(item.id))};
   const active=localStorage.getItem(storageKey)||items[0].id,owned=isOwnedNow();
-  const b=document.createElement("button");b.className="shop-item"+(active===item.id?" selected":"")+(owned?"":" locked");
+  const b=document.createElement("button");b.type="button";b.className="shop-item"+(active===item.id?" selected":"")+(owned?"":" locked");
   const symbol=document.createElement("span"),name=document.createElement("small");symbol.className="shop-symbol";symbol.textContent=item.symbol||"🙂";name.textContent=item.name;b.append(symbol,name);
-  const status=document.createElement("small");status.textContent=owned?(active===item.id?["✓ Em uso","✓ Selected","✓ En uso"][langIndex]:["Selecionar","Select","Seleccionar"][langIndex]):["🔒 Desbloquear · anúncio teste","🔒 Unlock · test ad","🔒 Desbloquear · anuncio prueba"][langIndex];b.append(status);
+  if(owned){
+   const status=document.createElement("small");status.textContent=active===item.id?["✓ Em uso","✓ Selected","✓ En uso"][langIndex]:["Selecionar","Select","Seleccionar"][langIndex];b.append(status);
+  }else{
+   const cta=document.createElement("span");cta.className="shop-unlock-cta";cta.textContent=["▶ ASSISTIR ANÚNCIO PARA DESBLOQUEAR","▶ WATCH AD TO UNLOCK","▶ VER ANUNCIO PARA DESBLOQUEAR"][langIndex];b.append(cta);
+  }
   b.onclick=()=>{
-   // Reconsulta o armazenamento no clique: o estado não pode ficar preso ao valor
-   // capturado quando o botão foi desenhado antes do desbloqueio.
+   if(rewardInProgress)return;
    const alreadyOwned=isOwnedNow();
    const choose=()=>{
     if(!isOwnedNow()){
@@ -363,13 +371,7 @@ function drawShopItems(items,rootId,selectedKey,storageKey){
     if(storageKey==="giraAvatar")selectedAvatar=item.id;else selectedIcon=item.id;
     drawShopItems(items,rootId,selectedKey,storageKey);
    };
-   if(!alreadyOwned){
-    if(storageKey==="giraIcon"){
-     const question=lang==="en"?"Watch an ad to unlock the icon "+item.name+"?":lang==="es"?"¿Ver un anuncio para desbloquear el icono "+item.name+"?":"Assistir a um anúncio para desbloquear o ícone "+item.name+"?";
-     if(!window.confirm(question))return;
-    }
-    rewardTestGate(choose);
-   }else choose();
+   if(!alreadyOwned)rewardTestGate(choose);else choose();
   };
   root.append(b);
  });
@@ -556,25 +558,31 @@ $("language").onchange=e=>{lang=e.target.value;applyLanguage();localStorage.setI
 $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($("volume").value);localStorage.setItem("giraSettings",JSON.stringify({lang,soundOn,volume}));closeSettings();beep(720);};
 try{const saved=JSON.parse(localStorage.getItem("giraSettings")||"null");if(saved){lang=saved.lang||"pt";$("language").value=lang;soundOn=saved.soundOn!==false;volume=Number(saved.volume??.5);$("soundToggle").checked=soundOn;$("volume").value=volume;}}catch(e){}
 
-let pendingRewardAction=null;
+let pendingRewardAction=null,rewardInProgress=false;
 function rewardTestGate(onComplete){
+ // Trava global síncrona: dois toques rápidos nunca iniciam dois anúncios.
+ if(rewardInProgress)return false;
+ rewardInProgress=true;
  if(window.AcrioAdMob&&window.AcrioAdMob.isNative()){
   const button=$("createWheel");if(button)button.disabled=true;
   window.AcrioAdMob.showRewarded().then(()=>{
+   rewardInProgress=false;
    if(typeof onComplete==="function")onComplete();
   }).catch(err=>{
+   rewardInProgress=false;
    console.warn("Anúncio recompensado não concluído",err);
    if(bestAdPending){bestAdPending=false;busy=false;$("spin").disabled=false}
    alert(lang==="en"?"The test ad could not be completed. Please try again.":lang==="es"?"No se pudo completar el anuncio de prueba. Inténtalo de nuevo.":"O anúncio de teste não foi concluído ou não carregou. Tente novamente.");
   }).finally(()=>{if(button)button.disabled=false});
-  return;
+  return true;
  }
  pendingRewardAction=onComplete;$("rewardTestModal").classList.add("open");
+ return true;
 }
-function closeRewardTest(){$("rewardTestModal").classList.remove("open");pendingRewardAction=null;if(bestAdPending){bestAdPending=false;busy=false;$("spin").disabled=false}}
+function closeRewardTest(){$("rewardTestModal").classList.remove("open");pendingRewardAction=null;rewardInProgress=false;if(bestAdPending){bestAdPending=false;busy=false;$("spin").disabled=false}}
 $("rewardCancel").onclick=closeRewardTest;$("rewardCancelTop").onclick=closeRewardTest;
 $("rewardTestModal").addEventListener("click",e=>{if(e.target===$("rewardTestModal"))closeRewardTest()});
-$("rewardComplete").onclick=()=>{const action=pendingRewardAction;pendingRewardAction=null;$("rewardTestModal").classList.remove("open");if(typeof action==="function")action()};
+$("rewardComplete").onclick=()=>{const action=pendingRewardAction;pendingRewardAction=null;$("rewardTestModal").classList.remove("open");rewardInProgress=false;if(typeof action==="function")action()};
 function createCustomWheel(){
  const name=$("customWheelNameMain").value.trim();if(!name){alert(extraLabels[lang].name);return}
  const vals=$("customWheelOptionsMain").value.split("\n").map(x=>x.trim()).filter(Boolean);if(vals.length<2){alert(words[lang].min);return}
