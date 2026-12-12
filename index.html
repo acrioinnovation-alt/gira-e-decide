@@ -405,33 +405,18 @@ function renderItemCustomizer(){
 let editorFieldCount=6,editorDraft=[];
 function renderOptionFields(){
  const root=$("wheelOptionFields");if(!root)return;root.innerHTML="";
- while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:"",icon:""});
+ while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:""});
  editorDraft.forEach((item,index)=>{
-  const row=document.createElement("div"),num=document.createElement("span"),input=document.createElement("input"),choose=document.createElement("button");
+  const row=document.createElement("div"),num=document.createElement("span"),input=document.createElement("input");
   row.className="wheel-option-field";num.textContent=String(index+1);
   input.type="text";input.maxLength=60;input.value=item.name||"";input.placeholder="Nome da opção "+(index+1);input.setAttribute("aria-label","Nome da opção "+(index+1));
   input.addEventListener("input",()=>{item.name=input.value;syncOptionTextarea()});
-  const selected=iconCatalog.find(x=>x.id===item.icon);choose.type="button";choose.className="option-icon-button";choose.innerHTML='<span class="icon-preview">'+(selected?selected.symbol:"✦")+'</span><span>'+(selected?selected.name:"Selecionar ícone")+'</span>';choose.onclick=()=>openOptionIconPicker(index);
-  row.append(num,input,choose);root.append(row);
+  row.append(num,input);root.append(row);
  });
  syncOptionTextarea();$("addOptionField").disabled=editorFieldCount>=30;$("addOptionField").textContent=editorFieldCount>=30?"Limite de 30 campos atingido":"＋ Adicionar campo · anúncio recompensado";
 }
 function readOptionFields(){return editorDraft.map(x=>x.name.trim()).filter(Boolean)}
 function syncOptionTextarea(){$("options").value=editorDraft.map(x=>x.name).join("\n")}
-function openOptionIconPicker(index){
- let modal=document.getElementById("optionEditorIconPicker");
- if(!modal){
-  modal=document.createElement("div");modal.id="optionEditorIconPicker";modal.className="modal-backdrop";
-  modal.innerHTML='<section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>Selecionar ícone</h2><button type="button" class="close" id="closeOptionEditorIconPicker">✕</button></div><p class="hint" id="optionEditorIconLabel"></p><div class="field"><label for="optionEditorIconCategory">Categoria</label><select id="optionEditorIconCategory" class="sound-select"></select></div><div class="emoji-grid" id="optionEditorIconGrid"></div><button type="button" class="small secondary" id="clearOptionEditorIcon" style="width:100%;margin-top:12px">Sem ícone</button></section>';
-  document.body.appendChild(modal);modal.querySelector("#closeOptionEditorIconPicker").onclick=()=>modal.classList.remove("open");modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
- }
- modal.dataset.index=String(index);modal.querySelector("#optionEditorIconLabel").textContent="Ícone para: "+(editorDraft[index]?.name||"Opção "+(index+1));
- const select=modal.querySelector("#optionEditorIconCategory"),items=unlockedFood(),categories=[...new Set(items.map(x=>x.category))];select.innerHTML="";
- categories.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;select.append(option)});
- const grid=modal.querySelector("#optionEditorIconGrid");
- function renderGrid(){grid.innerHTML="";items.filter(x=>x.category===select.value).forEach(item=>{const button=document.createElement("button");button.type="button";button.className="emoji-choice"+(editorDraft[index]?.icon===item.id?" selected":"");button.title=item.name;button.innerHTML="<span>"+item.symbol+"</span>";button.onclick=()=>{editorDraft[index].icon=item.id;modal.classList.remove("open");renderOptionFields()};grid.append(button)})}
- select.onchange=renderGrid;renderGrid();modal.querySelector("#clearOptionEditorIcon").onclick=()=>{editorDraft[index].icon="";modal.classList.remove("open");renderOptionFields()};modal.classList.add("open");
-}
 function foodSvg(id){const shapes={pizza:'<path d="M16 24L84 24 56 88Q50 98 44 88Z" fill="#e7a43d" stroke="#a45b27" stroke-width="4"/><path d="M23 28L77 28 54 79Z" fill="#f9d65c"/><g fill="#d94d3e"><circle cx="43" cy="43" r="6"/><circle cx="61" cy="56" r="6"/><circle cx="47" cy="68" r="5"/></g>',sushi:'<rect x="12" y="28" width="76" height="46" rx="18" fill="#263b37"/><rect x="19" y="34" width="62" height="34" rx="14" fill="#fff"/><ellipse cx="50" cy="51" rx="23" ry="12" fill="#ef9869"/>',burger:'<path d="M14 47Q18 12 50 15Q82 12 86 47Z" fill="#dfa34e"/><path d="M17 49H83L76 61H24Z" fill="#70b45c"/><rect x="20" y="59" width="60" height="13" rx="6" fill="#82432d"/><path d="M20 73Q50 91 80 73Z" fill="#e5a24b"/>',temaki:'<path d="M18 22H82L58 88Q50 100 42 88Z" fill="#263b35"/><path d="M25 29H75L55 77Q50 83 45 77Z" fill="#f0d08b"/><path d="M28 29Q50 9 72 29" fill="#72b46c"/>',ramen:'<path d="M13 43Q50 58 87 43L78 81Q50 95 22 81Z" fill="#df7057"/><ellipse cx="50" cy="43" rx="37" ry="15" fill="#fff0c8"/><path d="M24 42Q40 22 54 42T79 42" stroke="#e5b64e" stroke-width="6" fill="none"/>',cake:'<path d="M17 43H83V82Q50 96 17 82Z" fill="#f18ba0"/><path d="M17 43Q33 28 50 43Q67 28 83 43" fill="#fff0dc"/><path d="M50 20V36" stroke="#fff" stroke-width="4"/>',ice:'<path d="M30 53H70L55 91Q50 98 45 91Z" fill="#c88b55"/><circle cx="38" cy="44" r="19" fill="#f29ca9"/><circle cx="62" cy="44" r="19" fill="#9b83d5"/><circle cx="50" cy="27" r="17" fill="#f3d36c"/>',fries:'<path d="M25 39L34 10 44 39 53 8 62 39 73 15 79 43" stroke="#e7b943" stroke-width="8" fill="none"/><path d="M20 42H80L72 88H28Z" fill="#e65d57"/>',taco:'<path d="M13 61Q22 14 50 18Q78 14 87 61Q50 84 13 61Z" fill="#e5ad49"/><path d="M22 57Q50 31 78 57" stroke="#70b45c" stroke-width="10" fill="none"/>',donut:'<circle cx="50" cy="50" r="36" fill="#c88b55"/><circle cx="50" cy="50" r="24" fill="#f18eaf"/><circle cx="50" cy="50" r="9" fill="#fff0d2"/>',hotdog:'<rect x="10" y="32" width="80" height="38" rx="19" fill="#e8b65f"/><rect x="19" y="39" width="62" height="24" rx="12" fill="#a64d37"/><path d="M22 46Q50 32 78 47" stroke="#f0d04e" stroke-width="5" fill="none"/>'};return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff0c8"/>'+(shapes[id]||shapes.pizza)+'</svg>'}function foodData(id){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(foodSvg(id))}function draw(){
  const n=current.length,c=350,step=Math.PI*2/n,stored=itemStore(),key=itemStoreKey();ctx.clearRect(0,0,700,700);
  for(let i=0;i<n;i++){
@@ -453,7 +438,7 @@ function applyLanguage(){
  $("backResult").textContent=["← Voltar","← Back","← Volver"][idx];
  $("chooseTitle").textContent=t.choose;$("openCustomWheel").textContent=["＋ Criar uma roleta personalizada","＋ Create a custom wheel","＋ Crear una ruleta personalizada"][idx];
  $("customTitle").textContent=lang==="en"?"Edit wheel options":lang==="es"?"Cambiar opciones":"Alterar opções";
- $("customHint").textContent=lang==="en"?"Edit each name and select an icon.":lang==="es"?"Edita cada nombre y selecciona un icono.":"Edite os nomes e selecione um ícone para cada opção.";
+ $("customHint").textContent=lang==="en"?"Edit option names only.":lang==="es"?"Edita solo los nombres de las opciones.":"Edite somente os nomes das opções.";
  $("apply").textContent=["Salvar alterações","Save changes","Guardar cambios"][idx];$("settingsTitle").textContent=t.settings;$("languageLabel").textContent=t.language;$("soundLabel").textContent=t.sound;$("soundHint").textContent=t.soundHint;
  $("volumeLabel").textContent=t.volume;$("closeSettings").textContent="✕";$("closeSettings2").textContent=t.close;$("saveSettings").textContent=t.apply;$("footer").textContent=t.footer;
  $("customModalTitle").textContent=["Criar roleta personalizada","Create a custom wheel","Crear una ruleta personalizada"][idx];
@@ -486,10 +471,10 @@ function closeCustomModal(){$("customWheelModal").classList.remove("open")}
 $("spin").onclick=spin;$("backResult").onclick=()=>{$("result").classList.remove("show");if(bestMode){bestMode=false;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";current=bestOriginalOptions.slice();draw();$("chosenLabel").textContent=words[lang].chosen}};$("openSettings").onclick=openSettings;$("openCustomWheel").onclick=openCustomModal;$("closeCustomWheel").onclick=closeCustomModal;$("cancelCustomWheel").onclick=closeCustomModal;$("customWheelModal").addEventListener("click",e=>{if(e.target===$("customWheelModal"))closeCustomModal()});$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
 $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal"))closeSettings()});
 $("apply").onclick=()=>{
- const entries=editorDraft.map(x=>({...x,name:x.name.trim()})).filter(x=>x.name).slice(0,30),values=entries.map(x=>x.name);
+ const entries=editorDraft.map(x=>({original:x.original,name:x.name.trim()})).filter(x=>x.name).slice(0,30),values=entries.map(x=>x.name);
  if(values.length<2){alert(words[lang].min);return}
  const stored=itemStore(),key=itemStoreKey(),updated={};
- entries.forEach(item=>{const prior=(stored[key]||{})[item.original]||{};const config={...prior};if(item.icon)config.icon=item.icon;else delete config.icon;if(Object.keys(config).length)updated[item.name]=config});
+ entries.forEach(item=>{const prior=(stored[key]||{})[item.original]||{};const config={...prior};delete config.icon;if(Object.keys(config).length)updated[item.name]=config});
  stored[key]=updated;localStorage.setItem("giraItemSettings",JSON.stringify(stored));
  if(!setOptions(values))return;
  if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}
@@ -497,12 +482,12 @@ $("apply").onclick=()=>{
  $("wheelEditorScreen").style.display="none";$("wheelOptionsEditor").style.display="none";$("wheelScreen").style.display="block";renderCustomWheels();beep(620);window.scrollTo(0,0);
 };
 
-$("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{editorFieldCount=Math.min(30,editorFieldCount+1);editorDraft.push({original:"",name:"",icon:""});renderOptionFields();const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
+$("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{editorFieldCount=Math.min(30,editorFieldCount+1);editorDraft.push({original:"",name:""});renderOptionFields();const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
 $("backHome").onclick=backHome;
 function startOptionEditor(){
  const saved=itemStore(),key=itemStoreKey(),config=saved[key]||{};
- editorDraft=current.map(label=>({original:label,name:label,icon:(config[label]||{}).icon||""}));
- editorFieldCount=Math.max(6,editorDraft.length);while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:"",icon:""});
+ editorDraft=current.map(label=>({original:label,name:label}));
+ editorFieldCount=Math.max(6,editorDraft.length);while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:""});
  renderOptionFields();$("wheelScreen").style.display="none";$("wheelOptionsEditor").style.display="block";$("wheelEditorScreen").style.display="block";window.scrollTo(0,0);
 }
 $("editWheel").onclick=()=>{startOptionEditor();beep(520)};
