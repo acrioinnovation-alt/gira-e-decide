@@ -494,7 +494,7 @@ $("apply").onclick=()=>{
  if(!setOptions(values))return;
  if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}
  else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}
- $("wheelEditorScreen").style.display="none";$("wheelScreen").style.display="block";renderCustomWheels();beep(620);window.scrollTo(0,0);
+ $("wheelEditorScreen").style.display="none";$("wheelOptionsEditor").style.display="none";$("wheelScreen").style.display="block";renderCustomWheels();beep(620);window.scrollTo(0,0);
 };
 
 $("addOptionField").onclick=()=>{if(editorFieldCount>=30)return;rewardTestGate(()=>{editorFieldCount=Math.min(30,editorFieldCount+1);editorDraft.push({original:"",name:"",icon:""});renderOptionFields();const fields=$("wheelOptionFields").querySelectorAll("input");fields[fields.length-1].focus();beep(620)})};
@@ -503,10 +503,10 @@ function startOptionEditor(){
  const saved=itemStore(),key=itemStoreKey(),config=saved[key]||{};
  editorDraft=current.map(label=>({original:label,name:label,icon:(config[label]||{}).icon||""}));
  editorFieldCount=Math.max(6,editorDraft.length);while(editorDraft.length<editorFieldCount)editorDraft.push({original:"",name:"",icon:""});
- renderOptionFields();$("wheelScreen").style.display="none";$("wheelEditorScreen").style.display="block";window.scrollTo(0,0);
+ renderOptionFields();$("wheelScreen").style.display="none";$("wheelOptionsEditor").style.display="block";$("wheelEditorScreen").style.display="block";window.scrollTo(0,0);
 }
 $("editWheel").onclick=()=>{startOptionEditor();beep(520)};
-$("cancelOptionEdit").onclick=()=>{$("wheelEditorScreen").style.display="none";$("wheelScreen").style.display="block";window.scrollTo(0,0)};
+$("cancelOptionEdit").onclick=()=>{$("wheelEditorScreen").style.display="none";$("wheelOptionsEditor").style.display="none";$("wheelScreen").style.display="block";window.scrollTo(0,0)};
 $("language").onchange=e=>{lang=e.target.value;applyLanguage();localStorage.setItem("giraSettings",JSON.stringify({lang,soundOn,volume}));beep(600)};$("soundToggle").onchange=e=>{soundOn=e.target.checked;localStorage.setItem("giraSettings",JSON.stringify({lang,soundOn,volume}));if(soundOn)beep(660)};$("volume").oninput=e=>{volume=Number(e.target.value);localStorage.setItem("giraSettings",JSON.stringify({lang,soundOn,volume}))};
 $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($("volume").value);localStorage.setItem("giraSettings",JSON.stringify({lang,soundOn,volume}));closeSettings();beep(720);};
 try{const saved=JSON.parse(localStorage.getItem("giraSettings")||"null");if(saved){lang=saved.lang||"pt";$("language").value=lang;soundOn=saved.soundOn!==false;volume=Number(saved.volume??.5);$("soundToggle").checked=soundOn;$("volume").value=volume;}}catch(e){}
