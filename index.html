@@ -71,7 +71,7 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 <header><div class="brand"><span class="brand-icon" id="brandIcon">🎡</span><span class="brand-avatar" id="brandAvatar">😎</span><div>GIRA <span>&</span> DECIDE</div></div><button class="settings" id="openSettings" aria-label="Configurações" title="Configurações">⚙</button></header>
 <h1 id="headline">A decisão está<br><span class="accent">na ponta da roda!</span></h1><p class="sub" id="subtitle">Escolha uma roleta, personalize se quiser e deixe a diversão decidir.</p>
 <section class="home-choices" id="homeScreen"><div class="section-title" id="chooseTitle">🎉 Escolha uma roleta</div><div class="categories" id="categories"></div><button class="custom-entry small" id="openCustomWheel">＋ Criar roleta personalizada</button><button class="style-entry" id="openStyleShop"><span class="style-entry-icon">✦</span><span><b id="styleShopEntryTitle">Clube do Giro</b><small id="styleShopEntryDesc">Avatares, ícones e sons para personalizar</small></span><span class="style-entry-arrow">›</span></button></section>
-<section id="wheelScreen" style="display:none"><div class="row" style="margin:0 0 14px"><button class="small secondary" id="backHome">← Voltar</button><button class="small secondary" id="editWheel">✏️ Alterar opções</button><button class="small secondary" id="openWheelRanking" style="display:none">🏆 Ranking</button></div><div class="section-title" id="activeWheelTitle">Roleta</div>
+<section id="wheelScreen" style="display:none"><div class="row" style="margin:0 0 14px"><button class="small secondary" id="backHome">← Voltar</button><button type="button" class="small secondary" id="editWheel">✏️ Alterar opções</button><button class="small secondary" id="openWheelRanking" style="display:none">🏆 Ranking</button></div><div class="section-title" id="activeWheelTitle">Roleta</div>
 <section class="panel"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700" aria-label="Roleta de opções"></canvas><div class="hub"></div></div>
 <button class="spin" id="spin">🎯 GIRAR A ROLETA</button>
 <p id="truthDareResult" role="status" style="display:none;text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;margin:18px 8px;text-shadow:0 3px 14px #0008"></p>
@@ -438,7 +438,18 @@ $("settingsModal").addEventListener("click",e=>{if(e.target===$("settingsModal")
 $("apply").onclick=()=>{const values=$("options").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);if(setOptions(values)){if(selectedCustomIndex>=0){customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));}else if(activePreset>=0){presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));}$("wheelOptionsEditor").style.display="none";renderCustomWheels();beep(620)}};
 $("reset").onclick=()=>{if(selectedCustomIndex>=0){setOptions(customWheels[selectedCustomIndex].items);$("options").value=current.join("\n")}else if(activePreset>=0){setOptions(presets[activePreset].items[lang]);$("options").value=current.join("\n")}beep(520)};
 $("backHome").onclick=backHome;
-$("editWheel").onclick=()=>{$("options").value=current.join("\n");$("wheelOptionsEditor").style.display=$("wheelOptionsEditor").style.display==="none"?"block":"none";if($("wheelOptionsEditor").style.display!=="none")renderItemCustomizer();beep(520)};
+$("editWheel").onclick=()=>{
+ const editor=$("wheelOptionsEditor"),opening=editor.style.display==="none"||getComputedStyle(editor).display==="none";
+ if(opening){
+  $("options").value=current.join("\n");
+  editor.style.display="block";
+  renderItemCustomizer();
+  setTimeout(()=>{editor.scrollIntoView({behavior:"smooth",block:"start"});$("options").focus({preventScroll:true})},80);
+ }else{
+  editor.style.display="none";
+ }
+ beep(520);
+};
 function createResultImageFile(){
  const card=document.createElement("canvas");card.width=1080;card.height=1350;const c=card.getContext("2d");
  const bg=c.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#203f91");bg.addColorStop(.55,"#142653");bg.addColorStop(1,"#08132f");c.fillStyle=bg;c.fillRect(0,0,1080,1350);
