@@ -549,6 +549,7 @@ async function startBestOfThree(){
   const results=[bestFirstResult];updateBestProgress(results);
   await showBestRoundIntro(2);
   const second=await spinBestRound(bestOriginalOptions);results.push(second);updateBestProgress(results);
+  busy=true;$("spin").disabled=true;
   await showBestRoundIntro(3);
   const third=await spinBestRound(bestOriginalOptions);results.push(third);updateBestProgress(results);
   const tally={};results.forEach(x=>tally[x]=(tally[x]||0)+1);const max=Math.max(...Object.values(tally)),leaders=Object.keys(tally).filter(x=>tally[x]===max);
@@ -566,7 +567,7 @@ function finalizeBest(champ,results,tied){
  current=bestOriginalOptions.slice();draw();$("winner").textContent=champ+" · "+(lang==="en"?"WINNER":lang==="es"?"GANADOR":"VENCEDOR");lastWinner=champ;
  const cfg=((itemStore()[itemStoreKey()]||{})[champ]||{}),food=iconCatalog.find(x=>x.id===cfg.icon);lastWinnerIcon=food?food.symbol:"🏆";
  $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
- $("winnerCaption").textContent=(tied?"Empate nas rodadas; desempate entre: "+results.filter((v,i,a)=>a.indexOf(v)===i).join(", ")+". ":"")+"Escolhido através do Melhor de três.";
+ $("winnerCaption").textContent=(tied?"Empate nas rodadas; desempate aleatório entre: "+results.filter((v,i,a)=>a.indexOf(v)===i).join(", ")+". ":"")+"Escolhido através do Melhor de três.";
  $("chosenLabel").textContent="Melhor de Três · resultado final";$("result").classList.add("show");bestMode=true;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";
  if(!isTruthOrDare())recordWheelResult(champ,"best3");
 }
