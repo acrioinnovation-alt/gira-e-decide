@@ -75,7 +75,7 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 <section class="panel"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700" aria-label="Roleta de opções"></canvas><div class="hub"></div></div>
 <button class="spin" id="spin">🎯 GIRAR A ROLETA</button>
 <p id="truthDareResult" role="status" style="display:none;text-align:center;font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;margin:18px 8px;text-shadow:0 3px 14px #0008"></p>
-<div class="result result-card" id="result" aria-live="polite"><div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><small id="chosenLabel">A roda escolheu...</small><div id="winnerArt" class="winner-art" style="display:none" aria-hidden="true"></div><strong id="winner"></strong><p id="winnerCaption">Resultado da sua roleta!</p><div class="row"><button class="small secondary" id="backResult">← Voltar</button><button class="small secondary" id="download">Baixar imagem</button><button class="small" id="share">Compartilhar</button></div><button class="small secondary" id="bestOfThree" style="margin-top:12px;width:min(100%,380px)">🏆 Melhor de Três · anúncio teste</button></div></section><div class="field" id="wheelOptionsEditor" style="display:none;margin-top:14px"><label for="options" id="customTitle">✏️ Alterar opções</label><p class="hint" id="customHint">Uma opção por linha.</p><textarea class="options" id="options" aria-label="Opções da roleta" placeholder="Uma opção por linha"></textarea><div class="item-customizer"><h3>Personalize cada resultado</h3><p class="hint">Escolha uma figurinha e um som para cada opção.</p><div id="itemCustomizerList"></div></div><div class="row" style="margin-top:9px"><button class="small secondary" id="reset" style="flex:1">Restaurar</button><button class="small" id="apply" style="flex:1">Salvar opções</button></div></div></section>
+<div class="result result-card" id="result" aria-live="polite"><div class="result-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><small id="chosenLabel">A roda escolheu...</small><div id="winnerArt" class="winner-art" style="display:none" aria-hidden="true"></div><strong id="winner"></strong><p id="winnerCaption">Resultado da sua roleta!</p><div class="row"><button class="small secondary" id="backResult">← Voltar</button><button class="small" id="share">Compartilhar</button></div><button class="small secondary" id="bestOfThree" style="margin-top:12px;width:min(100%,380px)">🏆 Melhor de Três · anúncio teste</button></div></section><div class="field" id="wheelOptionsEditor" style="display:none;margin-top:14px"><label for="options" id="customTitle">✏️ Alterar opções</label><p class="hint" id="customHint">Uma opção por linha.</p><textarea class="options" id="options" aria-label="Opções da roleta" placeholder="Uma opção por linha"></textarea><div class="item-customizer"><h3>Personalize cada resultado</h3><p class="hint">Escolha uma figurinha e um som para cada opção.</p><div id="itemCustomizerList"></div></div><div class="row" style="margin-top:9px"><button class="small secondary" id="reset" style="flex:1">Restaurar</button><button class="small" id="apply" style="flex:1">Salvar opções</button></div></div></section>
 <div class="ad-slot" aria-label="Anúncio de teste"><b>ANÚNCIO • TESTE</b><span>Espaço reservado para banner de demonstração</span></div>
 <footer id="footer">GIRA E DECIDE · ACRIO INNOVATION</footer>
 </main>
@@ -391,7 +391,7 @@ function renderCats(){const root=$("categories");root.innerHTML="";presets.forEa
 function applyLanguage(){
  const t=words[lang],idx=lang==="en"?1:lang==="es"?2:0;document.documentElement.lang=lang==="pt"?"pt-BR":lang;
  $("headline").innerHTML=t.headline;$("subtitle").textContent=t.subtitle;$("spin").textContent=t.spin;$("chosenLabel").textContent=t.chosen;
- $("backResult").textContent=["← Voltar","← Back","← Volver"][idx];$("download").textContent=["Baixar imagem","Download image","Descargar imagen"][idx];$("share").textContent=["Compartilhar","Share","Compartir"][idx];
+ $("backResult").textContent=["← Voltar","← Back","← Volver"][idx];$("share").textContent=["Compartilhar","Share","Compartir"][idx];
  $("chooseTitle").textContent=t.choose;$("openCustomWheel").textContent=["＋ Criar uma roleta personalizada","＋ Create a custom wheel","＋ Crear una ruleta personalizada"][idx];
  $("styleShopEntryTitle").textContent=["Clube do Giro","Spin Club","Club del Giro"][idx];
  $("styleShopEntryDesc").textContent=["Avatares, emojis e sons para personalizar","Avatars, emojis and sounds to customize","Avatares, emojis y sonidos para personalizar"][idx];
@@ -439,24 +439,36 @@ $("apply").onclick=()=>{const values=$("options").value.split("\n").map(x=>x.tri
 $("reset").onclick=()=>{if(selectedCustomIndex>=0){setOptions(customWheels[selectedCustomIndex].items);$("options").value=current.join("\n")}else if(activePreset>=0){setOptions(presets[activePreset].items[lang]);$("options").value=current.join("\n")}beep(520)};
 $("backHome").onclick=backHome;
 $("editWheel").onclick=()=>{$("options").value=current.join("\n");$("wheelOptionsEditor").style.display=$("wheelOptionsEditor").style.display==="none"?"block":"none";if($("wheelOptionsEditor").style.display!=="none")renderItemCustomizer();beep(520)};
-async function createResultImage(){
+function createResultImageFile(){
  const card=document.createElement("canvas");card.width=1080;card.height=1350;const c=card.getContext("2d");
  const bg=c.createLinearGradient(0,0,1080,1350);bg.addColorStop(0,"#203f91");bg.addColorStop(.55,"#142653");bg.addColorStop(1,"#08132f");c.fillStyle=bg;c.fillRect(0,0,1080,1350);
  c.fillStyle="#5ce2cb";c.globalAlpha=.18;c.beginPath();c.arc(140,170,210,0,Math.PI*2);c.fill();c.fillStyle="#ff719d";c.beginPath();c.arc(960,1140,250,0,Math.PI*2);c.fill();c.globalAlpha=1;
  c.strokeStyle="#ffffffaa";c.lineWidth=8;c.beginPath();c.roundRect(48,48,984,1254,54);c.stroke();c.textAlign="center";c.fillStyle="#ffffff";c.font="900 58px system-ui";c.fillText("GIRA & DECIDE",540,180);
  c.fillStyle="#ffda70";c.font="bold 42px system-ui";c.fillText(lang==="en"?"THE WHEEL CHOSE":lang==="es"?"LA RULETA ELIGIÓ":"A ROLETA ESCOLHEU",540,300);
  c.font="220px 'Noto Color Emoji','Apple Color Emoji',sans-serif";c.fillText(lastWinnerIcon||"🎉",540,650);
- const lines=String(lastWinner||"").split("\n");c.fillStyle="#ffffff";c.font="900 66px system-ui";let y=820;
+ const lines=String(lastWinner||"").split("\\n");c.fillStyle="#ffffff";c.font="900 66px system-ui";let y=820;
  for(const line of lines.slice(0,3)){const value=line.length>22?line.slice(0,21)+"…":line;c.fillText(value,540,y);y+=86}
  c.fillStyle="#c9d8ff";c.font="32px system-ui";c.fillText("ACRIO INNOVATION",540,1190);
- return await new Promise(resolve=>card.toBlob(resolve,"image/png"));
+ const data=card.toDataURL("image/png"),raw=atob(data.split(",")[1]),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return new File([bytes],"gira-e-decide-resultado.png",{type:"image/png"});
 }
-$("download").onclick=async()=>{try{const blob=await createResultImage();if(!blob)throw new Error("Imagem não criada.");const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gira-e-decide-resultado.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(e){alert(lang==="en"?"Could not save the image.":lang==="es"?"No se pudo guardar la imagen.":"Não foi possível baixar a imagem.");}};
-$("share").onclick=async()=>{
- try{const blob=await createResultImage();if(!blob)throw new Error("Imagem não criada.");const file=new File([blob],"gira-e-decide-resultado.png",{type:"image/png"});
-  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:"Gira e Decide",files:[file]});return}
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="gira-e-decide-resultado.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(e){if(e&&e.name!=="AbortError")alert(lang==="en"?"Image sharing is not available on this device.":lang==="es"?"No se puede compartir la imagen en este dispositivo.":"Não foi possível compartilhar a imagem neste aparelho.");}
+$("share").onclick=()=>{
+ try{
+  const file=createResultImageFile(),title="Gira e Decide";
+  if(navigator.share){
+   if(!navigator.canShare||navigator.canShare({files:[file]})){
+    const sharing=navigator.share({title,files:[file]});
+    sharing.catch(async e=>{if(e&&e.name!=="AbortError")try{await navigator.share({title,text:(lastWinner||"Resultado da roleta")+" — Gira e Decide"});}catch(_){}});
+    return;
+   }
+   navigator.share({title,text:(lastWinner||"Resultado da roleta")+" — Gira e Decide"}).catch(()=>{});
+   return;
+  }
+  const textToCopy=(lastWinner||"Resultado da roleta")+" — Gira e Decide";
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(textToCopy).then(()=>alert(lang==="en"?"Sharing is unavailable here. Result copied; paste it into your app.":lang==="es"?"No se puede compartir aquí. Resultado copiado; pégalo en tu aplicación.":"O compartilhamento de imagem não está disponível neste aparelho. Resultado copiado; cole no aplicativo desejado."));}
+  else alert(lang==="en"?"Sharing is not supported on this device.":lang==="es"?"Este dispositivo no admite compartir.":"Este aparelho não oferece compartilhamento por aqui.");
+ }catch(e){alert(lang==="en"?"Could not prepare the result for sharing.":lang==="es"?"No se pudo preparar el resultado para compartir.":"Não foi possível preparar o resultado para compartilhar.");}
 };
 $("language").onchange=e=>{lang=e.target.value;applyLanguage();localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));beep(600)};$("fontSize").oninput=e=>{document.documentElement.style.setProperty("--scale",e.target.value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:e.target.value,soundOn,volume}))};$("soundToggle").onchange=e=>{soundOn=e.target.checked;localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));if(soundOn)beep(660)};$("volume").oninput=e=>{volume=Number(e.target.value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}))};
 $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($("volume").value);localStorage.setItem("giraSettings",JSON.stringify({lang,font:$("fontSize").value,soundOn,volume}));closeSettings();beep(720);};
