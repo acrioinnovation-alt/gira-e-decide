@@ -354,7 +354,7 @@ function drawShopItems(items,rootId,selectedKey,storageKey){
     else{selectedIcon=item.id}
     drawShopItems(items,rootId,selectedKey,storageKey);
    };
-   if(!owned)rewardTestGate(choose);else choose();
+   if(!owned){if(storageKey==="giraIcon"){const question=lang==="en"?"Watch an ad to unlock the icon "+item.name+"?":lang==="es"?"¿Ver un anuncio para desbloquear el icono "+item.name+"?":"Assistir a um anúncio para desbloquear o ícone "+item.name+"?";if(!window.confirm(question))return;}rewardTestGate(choose)}else choose();
   };root.append(b);
  });
 }
