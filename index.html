@@ -166,11 +166,38 @@ function playSoundPattern(id,offset=0,preview=false){
   tone(660,.09,offset+duration+.015,"triangle",.08);return;
  }
  if(id==="suspense"){
-  // Camada grave crescente, pulsação de coração e resolução dramática.
-  sweep(38,92,duration-.25,offset,"sawtooth",.055);sweep(52,110,duration-.2,offset,"sine",.07);
-  const beats=preview?5:8;for(let i=0;i<beats;i++){const t=offset+.18+i*.39;kickHit(t,.42+i*.07);tone(58,.18,t+.12,"sine",.12);}
-  for(let i=0;i<(preview?6:11);i++){const t=offset+.35+i*.24;sweep(180+i*24,260+i*31,.18,t,"triangle",.035+i*.004);}
-  noiseHit(offset+duration-.42,.34,3600,.12);tone(1047,.48,offset+duration-.18,"sine",.11);return;
+  // Trilha cinematográfica: drone grave, cordas dissonantes, pulsação crescente,
+  // breve silêncio dramático e impacto final de trailer de suspense.
+  const end=offset+duration;
+  sweep(34,48,duration,offset,"sawtooth",.085);
+  sweep(47,66,duration-.15,offset+.08,"sine",.10);
+  sweep(72,118,duration-.55,offset+.18,"triangle",.055);
+  // Acorde tenso em camadas, com leve desafinação para criar clima de filme.
+  [146.8,149.2,220,293.7].forEach((n,i)=>{
+   tone(n,duration-.55,offset+.22+i*.035,"sawtooth",.045-i*.006);
+   sweep(n*.99,n*1.13,duration-.8,offset+.35,"triangle",.028);
+  });
+  // Batimentos graves que aceleram e ficam mais fortes.
+  const beats=preview?6:10;
+  for(let i=0;i<beats;i++){
+   const p=i/(beats-1),t=offset+.22+p*2.65;
+   kickHit(t,.38+p*.82);
+   tone(48,.22,t+.07,"sine",.075+p*.035);
+  }
+  // Crescendo de cordas agudas, como um riser orquestral.
+  for(let i=0;i<(preview?7:13);i++){
+   const p=i/((preview?7:13)-1),t=offset+.48+p*2.55;
+   sweep(310+p*180,520+p*390,.34,t,"sawtooth",.018+p*.012);
+   tone(620+p*95,.28,t+.04,"triangle",.018+p*.012);
+  }
+  sweep(900,1850,.72,offset+2.65,"sawtooth",.055);
+  // Suspensão curta antes da pancada final.
+  noiseHit(offset+duration-.48,.16,2100,.045);
+  kickHit(end-.12,1.9);
+  sweep(95,34,.72,end-.18,"sawtooth",.19);
+  tone(58,.85,end-.16,"sine",.18);
+  noiseHit(end-.12,.62,480,.17);
+  return;
  }
  if(id==="fun"){
   const notes=[659,784,988,1319,1175,988,1175,1568,1319];notes.forEach((n,i)=>{const t=offset+i*(preview?.235:.29);tone(n,.19,t,"sine",.12);tone(n*1.5,.1,t+.045,"triangle",.035);});return;
