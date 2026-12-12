@@ -403,21 +403,22 @@ function renderItemCustomizer(){
   const selected=iconCatalog.find(x=>x.id===currentSaved);
   pickerModal.querySelector("#itemIconPickerFor").textContent="Escolha um ícone para: "+label+(selected?" · Atual: "+selected.symbol:"");
   const categorySelect=pickerModal.querySelector("#itemIconCategory");
-  const categories=[...new Set(iconCatalog.map(x=>x.category))];
+  const unlocked=unlockedFood();
+  const unlockedIds=new Set(unlocked.map(x=>x.id));
+  const categories=[...new Set(unlocked.map(x=>x.category))];
   categorySelect.innerHTML="";
-  categories.forEach((category,i)=>{const o=document.createElement("option");o.value=category;o.textContent=category;categorySelect.append(o)});
+  categories.forEach(category=>{const o=document.createElement("option");o.value=category;o.textContent=category;categorySelect.append(o)});
   const grid=pickerModal.querySelector("#itemIconPickerGrid");
   function renderPickerCategory(){
    grid.innerHTML="";
-   const unlocked=unlockedFood(),unlockedIds=new Set(unlocked.map(x=>x.id));
-   iconCatalog.filter(x=>x.category===categorySelect.value).forEach(item=>{
-    const owned=unlockedIds.has(item.id),btn=document.createElement("button");
-    btn.type="button";btn.className="emoji-choice"+(owned?"":" locked")+(currentSaved===item.id?" selected":"");
-    btn.title=item.name+(owned?"":" · assistir anúncio para desbloquear");
-    btn.innerHTML="<span>"+item.symbol+"</span>"+(owned?"":"<small>🔒</small>");
+   unlocked.filter(x=>x.category===categorySelect.value).forEach(item=>{
+    const btn=document.createElement("button");
+    btn.type="button";btn.className="emoji-choice"+(currentSaved===item.id?" selected":"");
+    btn.title=item.name;
+    btn.innerHTML="<span>"+item.symbol+"</span>";
     btn.onclick=()=>{
-     const choose=()=>{let ids=[];try{ids=JSON.parse(localStorage.getItem("giraIconUnlocked")||"[]")}catch(e){}if(!Array.isArray(ids))ids=[];if(!ids.includes(item.id)){ids.push(item.id);localStorage.setItem("giraIconUnlocked",JSON.stringify(ids))}pickerModal.classList.remove("open");saveIcon(pickerLabel,item.id)};
-     if(owned){pickerModal.classList.remove("open");saveIcon(pickerLabel,item.id)}else rewardTestGate(choose);
+     pickerModal.classList.remove("open");
+     saveIcon(pickerLabel,item.id);
     };
     grid.append(btn);
    });
