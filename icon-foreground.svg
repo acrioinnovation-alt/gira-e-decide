@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<circle cx="256" cy="260" r="157" fill="#081a43" stroke="#f3fbff" stroke-width="14"/>
-<g stroke="#ffffff" stroke-width="4" stroke-linejoin="round">
-<path d="M256 260V108A152 152 0 0 1 364 152Z" fill="#ff719d"/><path d="M256 260L364 152A152 152 0 0 1 408 260Z" fill="#ffd166"/><path d="M256 260H408A152 152 0 0 1 364 368Z" fill="#5ce2cb"/><path d="M256 260L364 368A152 152 0 0 1 256 412Z" fill="#70a0ff"/><path d="M256 260V412A152 152 0 0 1 148 368Z" fill="#9b8cff"/><path d="M256 260L148 368A152 152 0 0 1 104 260Z" fill="#ff9d72"/><path d="M256 260H104A152 152 0 0 1 148 152Z" fill="#7ce0a5"/><path d="M256 260L148 152A152 152 0 0 1 256 108Z" fill="#64c9f2"/>
+<circle cx="256" cy="264" r="165" fill="#071b4d" stroke="#fff" stroke-width="16"/>
+<g stroke="#fff" stroke-width="6" stroke-linejoin="round">
+<path d="M256 264V99A165 165 0 0 1 373 148Z" fill="#ff4f91"/>
+<path d="M256 264L373 148A165 165 0 0 1 421 264Z" fill="#ffd84d"/>
+<path d="M256 264H421A165 165 0 0 1 373 381Z" fill="#49e2bd"/>
+<path d="M256 264L373 381A165 165 0 0 1 256 429Z" fill="#42baff"/>
+<path d="M256 264V429A165 165 0 0 1 139 381Z" fill="#a58bff"/>
+<path d="M256 264L139 381A165 165 0 0 1 91 264Z" fill="#ff985d"/>
+<path d="M256 264H91A165 165 0 0 1 139 148Z" fill="#69df78"/>
+<path d="M256 264L139 148A165 165 0 0 1 256 99Z" fill="#53d8f2"/>
 </g>
-<circle cx="256" cy="260" r="50" fill="#f5fbff" stroke="#10245a" stroke-width="12"/>
-<path d="M256 226L266 247L289 249L272 265L277 288L256 276L235 288L240 265L223 249L246 247Z" fill="#ffbd36" stroke="#e38a20" stroke-width="3" stroke-linejoin="round"/>
-<path d="M226 98L256 52L286 98Z" fill="#ffe17a" stroke="#fff8d8" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="256" cy="264" r="57" fill="#f5fcff" stroke="#06245f" stroke-width="13"/>
+<path d="M256 220L270 249L303 253L279 275L285 308L256 292L227 308L233 275L209 253L242 249Z" fill="#ffcc38" stroke="#f18a19" stroke-width="5" stroke-linejoin="round"/>
+<path d="M226 104L256 55L286 104Q256 93 226 104Z" fill="#fff" stroke="#ffdf59" stroke-width="7" stroke-linejoin="round"/>
 </svg>
