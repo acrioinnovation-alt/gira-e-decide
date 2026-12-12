@@ -65,7 +65,10 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
  .result.show #winner{font-size:clamp(24px,6vh,34px);margin:4px 0 8px}
  .result.show #winnerCaption{margin-bottom:8px}
 }
+/* Reserva permanente para o banner nativo em qualquer tela do app. */
 body.has-admob-banner .app{padding-bottom:110px}
+body.has-admob-banner .modal-backdrop{bottom:90px}
+body.has-admob-banner .modal{max-height:calc(90vh - 90px)}
 </style>
 </head>
 <body><main class="app">
