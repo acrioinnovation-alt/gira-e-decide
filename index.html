@@ -540,7 +540,7 @@ function showBestRoundIntro(number){
  return new Promise(resolve=>setTimeout(()=>{overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");setTimeout(resolve,350)},2300));
 }
 function updateBestProgress(results){const root=$("bestProgress");root.innerHTML="";results.forEach((value,index)=>{const item=document.createElement("span");item.textContent=(index+1)+" — "+value;root.append(item)});root.style.display="flex"}
-function removePendingSingleResult(){if(!lastSingleEntryId)return;const rows=readWheelHistory().filter(x=>x.id!==lastSingleEntryId);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows));lastSingleEntryId=null}
+function removePendingSingleResult(){if(!lastSingleEntryId)return;const rows=readWheelHistory().filter(x=>x.id!==lastSingleEntryId);localStorage.setItem(HISTORY_KEY,JSON.stringify(rows));const pending=Math.max(0,Number(localStorage.getItem("giraPendingCompletedUses")||0));if(pending>0)localStorage.setItem("giraPendingCompletedUses",String(pending-1));lastSingleEntryId=null}
 async function startBestOfThree(){
  if(isTruthOrDare()||bestAdPending||bestMode||busy)return;
  if(!lastWinner||!current.includes(lastWinner)){alert(lang==="en"?"Spin the wheel first, then choose Best of Three.":lang==="es"?"Primero gira la ruleta y luego elige Mejor de Tres.":"Gire a roleta primeiro e depois escolha Melhor de Três.");return}
@@ -580,7 +580,7 @@ function finalizeBest(champ,results,tied){
  $("winnerArt").textContent=lastWinnerIcon;$("winnerArt").style.display="block";
  $("winnerCaption").textContent=(tied?"Empate nas rodadas; desempate aleatório entre: "+results.filter((v,i,a)=>a.indexOf(v)===i).join(", ")+". ":"")+"Escolhido através do Melhor de três.";
  $("chosenLabel").textContent="Melhor de Três · resultado final";$("result").classList.add("show");if(!isTruthOrDare())playVictoryJingle();bestMode=true;busy=false;$("spin").disabled=false;$("bestProgress").style.display="none";
- if(!isTruthOrDare())recordWheelResult(champ,"best3");
+ if(!isTruthOrDare()){recordWheelResult(champ,"best3");const pending=Math.max(0,Number(localStorage.getItem("giraPendingCompletedUses")||0))+1;localStorage.setItem("giraPendingCompletedUses",String(pending));}
 }
 const HISTORY_KEY="giraWheelHistory";
 function readWheelHistory(){try{const data=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(data)?data:[]}catch(e){return[]}}
