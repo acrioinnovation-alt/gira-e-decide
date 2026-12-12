@@ -115,8 +115,8 @@ jobs:
           app=root.find('application')
           if app is None:
               raise SystemExit('Manifesto sem elemento application')
-          app.set(ns+'icon','@drawable/ic_launcher')
-          app.set(ns+'roundIcon','@drawable/ic_launcher')
+          app.set(ns+'icon','@mipmap/ic_launcher')
+          app.set(ns+'roundIcon','@mipmap/ic_launcher_round')
           tree.write(manifest,encoding='utf-8',xml_declaration=True)
           res=Path('android/app/src/main/res')
           drawable=res/'drawable'
@@ -139,8 +139,8 @@ jobs:
           if missing:
               raise SystemExit('Recursos de ícone ausentes: '+', '.join(missing))
           check=ET.parse(manifest).getroot().find('application')
-          assert check.get(ns+'icon')=='@drawable/ic_launcher'
-          assert check.get(ns+'roundIcon')=='@drawable/ic_launcher'
+          assert check.get(ns+'icon')=='@mipmap/ic_launcher'
+          assert check.get(ns+'roundIcon')=='@mipmap/ic_launcher_round'
           print('Ícone adaptativo, legado e manifesto validados.')
           PY
       - name: Gerar APK de teste
