@@ -7,6 +7,7 @@ const IDS = {
 };
 let initialized = false;
 let bannerShown = false;
+let rewardedPromise = null;
 
 function isNative() {
   return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
@@ -38,10 +39,19 @@ async function showInterstitial() {
 }
 async function showRewarded() {
   if (!isNative()) throw new Error("AdMob disponível somente no aplicativo Android.");
-  await start();
-  await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: true });
-  const reward = await AdMob.showRewardVideoAd();
-  if (!reward) throw new Error("O anúncio foi fechado sem confirmar a recompensa.");
-  return reward;
+  // Chamadas simultâneas compartilham o mesmo anúncio recompensado.
+  if (rewardedPromise) return rewardedPromise;
+  rewardedPromise = (async () => {
+    await start();
+    await AdMob.prepareRewardVideoAd({ adId: IDS.rewarded, isTesting: true });
+    const reward = await AdMob.showRewardVideoAd();
+    if (!reward) throw new Error("O anúncio foi fechado sem confirmar a recompensa.");
+    return reward;
+  })();
+  try {
+    return await rewardedPromise;
+  } finally {
+    rewardedPromise = null;
+  }
 }
 window.AcrioAdMob = { isNative, start, showInterstitial, showRewarded };
