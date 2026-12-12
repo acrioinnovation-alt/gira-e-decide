@@ -32,6 +32,8 @@ jobs:
           test -s www/index.html
           test -s www/manifest.webmanifest
           echo "Arquivos web preparados."
+      - name: Empacotar ponte JavaScript do AdMob
+        run: npx esbuild admob-bridge.js --bundle --platform=browser --format=iife --outfile=www/admob-bridge.js
       - name: Validar sintaxe JavaScript antes do APK
         run: |
           python - <<'PY'
@@ -48,6 +50,24 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      - name: Configurar ID de teste do AdMob no Android
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          ET.register_namespace('android','http://schemas.android.com/apk/res/android')
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          tree=ET.parse(p); root=tree.getroot(); app=root.find('application')
+          if app is None: raise SystemExit('Manifesto sem application')
+          ns='{http://schemas.android.com/apk/res/android}'
+          for item in list(app):
+              if item.tag=='meta-data' and item.get(ns+'name')=='com.google.android.gms.ads.APPLICATION_ID': app.remove(item)
+          meta=ET.SubElement(app,'meta-data')
+          meta.set(ns+'name','com.google.android.gms.ads.APPLICATION_ID')
+          meta.set(ns+'value','ca-app-pub-3940256099942544~3347511713')
+          tree.write(p,encoding='utf-8',xml_declaration=True)
+          print('ID de aplicativo de demonstração do AdMob configurado.')
+          PY
       - name: Gerar ícones Android oficiais (adaptativo e legado)
         run: |
           sudo apt-get update
