@@ -1,16 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<circle cx="256" cy="264" r="165" fill="#071b4d" stroke="#fff" stroke-width="16"/>
+<defs>
+ <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#b8d5ff"/><stop offset="1" stop-color="#647fce"/></linearGradient>
+ <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e8f5ff"/><stop offset="1" stop-color="#9bc7ff"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1a8"/><stop offset=".48" stop-color="#ffc52e"/><stop offset="1" stop-color="#ff7b32"/></linearGradient>
+</defs>
+<circle cx="256" cy="273" r="177" fill="#091a50" stroke="url(#rim)" stroke-width="14"/>
 <g stroke="#fff" stroke-width="6" stroke-linejoin="round">
-<path d="M256 264V99A165 165 0 0 1 373 148Z" fill="#ff4f91"/>
-<path d="M256 264L373 148A165 165 0 0 1 421 264Z" fill="#ffd84d"/>
-<path d="M256 264H421A165 165 0 0 1 373 381Z" fill="#49e2bd"/>
-<path d="M256 264L373 381A165 165 0 0 1 256 429Z" fill="#42baff"/>
-<path d="M256 264V429A165 165 0 0 1 139 381Z" fill="#a58bff"/>
-<path d="M256 264L139 381A165 165 0 0 1 91 264Z" fill="#ff985d"/>
-<path d="M256 264H91A165 165 0 0 1 139 148Z" fill="#69df78"/>
-<path d="M256 264L139 148A165 165 0 0 1 256 99Z" fill="#53d8f2"/>
+ <path d="M256 273V96A177 177 0 0 1 381 148Z" fill="#ff4e91"/>
+ <path d="M256 273L381 148A177 177 0 0 1 433 273Z" fill="#ffc943"/>
+ <path d="M256 273H433A177 177 0 0 1 381 398Z" fill="#39dfbd"/>
+ <path d="M256 273L381 398A177 177 0 0 1 256 450Z" fill="#38bfff"/>
+ <path d="M256 273V450A177 177 0 0 1 131 398Z" fill="#8d7bff"/>
+ <path d="M256 273L131 398A177 177 0 0 1 79 273Z" fill="#ff895f"/>
+ <path d="M256 273H79A177 177 0 0 1 131 148Z" fill="#74df65"/>
+ <path d="M256 273L131 148A177 177 0 0 1 256 96Z" fill="#42d7e8"/>
 </g>
-<circle cx="256" cy="264" r="57" fill="#f5fcff" stroke="#06245f" stroke-width="13"/>
-<path d="M256 220L270 249L303 253L279 275L285 308L256 292L227 308L233 275L209 253L242 249Z" fill="#ffcc38" stroke="#f18a19" stroke-width="5" stroke-linejoin="round"/>
-<path d="M226 104L256 55L286 104Q256 93 226 104Z" fill="#fff" stroke="#ffdf59" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="256" cy="273" r="65" fill="#07194d" opacity=".5"/>
+<circle cx="256" cy="265" r="61" fill="url(#hub)" stroke="#fff" stroke-width="7"/>
+<circle cx="256" cy="265" r="49" fill="none" stroke="#7d9ed9" stroke-width="3"/>
+<path d="M256 221L269 251L302 253L277 275L285 307L256 290L227 307L235 275L210 253L243 251Z" fill="url(#gold)" stroke="#e88a24" stroke-width="5" stroke-linejoin="round"/>
+<path d="M211 100L256 34L301 100Q256 82 211 100Z" fill="#fff" stroke="#ffd75b" stroke-width="8" stroke-linejoin="round"/>
 </svg>
