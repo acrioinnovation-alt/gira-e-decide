@@ -281,7 +281,7 @@ function playSoundPattern(id,offset=0,preview=false){
  }
 }
 function previewWheelSound(id){playSoundPattern(id,0,true)}
-function playSpinSequence(){if(!soundOn||volume<=0)return;playSoundPattern(soundStyle,0,false)}
+function playSpinSequence(){if(!soundOn||volume<=0)return;playSoundPattern("classic",0,false)}
 const avatarCatalog=[
 {id:"woman",symbol:"👩",name:"Mulher",free:true},
 {id:"man",symbol:"👨",name:"Homem",free:true},
@@ -337,8 +337,7 @@ function avatarSvg(id){const tone=id==="afro"?"#a96e50":id==="boy"?"#d99a73":"#f
  const langIndex=lang==="en"?1:lang==="es"?2:0;let layer=document.getElementById("unlockCelebration");
  if(!layer){layer=document.createElement("div");layer.id="unlockCelebration";layer.className="unlock-celebration";layer.innerHTML='<div class="unlock-celebration-card"><span class="unlock-celebration-icon"></span><strong></strong><p></p></div>';document.body.append(layer)}
  layer.querySelector(".unlock-celebration-icon").textContent=item.symbol||"✨";layer.querySelector("strong").textContent=["Ícone desbloqueado!","Icon unlocked!","¡Icono desbloqueado!"][langIndex];layer.querySelector("p").textContent=item.name;layer.style.display="grid";
- if(soundOn&&volume>0){[523.25,659.25,783.99,1046.5].forEach((f,i)=>bellHit(f,i*.16,.55,.13));tone(783.99,.35,.72,"triangle",.12);tone(1046.5,.6,.88,"triangle",.14)}
- setTimeout(()=>{if(layer)layer.style.display="none"},2600);
+  setTimeout(()=>{if(layer)layer.style.display="none"},2600);
 }
 function drawShopItems(items,rootId,selectedKey,storageKey){
  const root=$(rootId);if(!root)return;root.innerHTML="";const langIndex=lang==="en"?1:lang==="es"?2:0;
@@ -371,8 +370,8 @@ function drawShopItems(items,rootId,selectedKey,storageKey){
   root.append(b);
  });
 }
-function beep(freq=440,duration=.12,type="sine"){if(!soundOn||volume<=0)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime);gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(Math.max(.001,volume*.12),audioCtx.currentTime+.015);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+duration+.02)}catch(e){}}
-function playVictoryJingle(){if(!soundOn||volume<=0)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime,notes=[{f:523.25,t:0,d:.16},{f:659.25,t:.15,d:.16},{f:783.99,t:.30,d:.18},{f:1046.5,t:.49,d:.42},{f:783.99,t:.53,d:.16},{f:1046.5,t:.70,d:.48}];notes.forEach(n=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(n.f,now+n.t);g.gain.setValueAtTime(.0001,now+n.t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume*.16),now+n.t+.018);g.gain.exponentialRampToValueAtTime(.0001,now+n.t+n.d);o.connect(g);g.connect(audioCtx.destination);o.start(now+n.t);o.stop(now+n.t+n.d+.025)})}catch(e){}}
+function beep(){}
+ function playVictoryJingle(){if(!soundOn||volume<=0)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime,notes=[{f:523.25,t:0,d:.16},{f:659.25,t:.15,d:.16},{f:783.99,t:.30,d:.18},{f:1046.5,t:.49,d:.42},{f:783.99,t:.53,d:.16},{f:1046.5,t:.70,d:.48}];notes.forEach(n=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="triangle";o.frequency.setValueAtTime(n.f,now+n.t);g.gain.setValueAtTime(.0001,now+n.t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume*.16),now+n.t+.018);g.gain.exponentialRampToValueAtTime(.0001,now+n.t+n.d);o.connect(g);g.connect(audioCtx.destination);o.start(now+n.t);o.stop(now+n.t+n.d+.025)})}catch(e){}}
 function itemStoreKey(){return "wheel:"+((selectedCustomIndex>=0)?"custom"+selectedCustomIndex:"preset"+Math.max(0,activePreset))}function itemStore(){try{return JSON.parse(localStorage.getItem("giraItemSettings")||"{}")}catch(e){return {}}}
 function unlockedFood(){return iconCatalog.filter(x=>x.free)}
 function saveWheelIcon(label,id){const d=itemStore(),key=itemStoreKey();d[key]=d[key]||{};d[key][label]={icon:id};localStorage.setItem("giraItemSettings",JSON.stringify(d));draw();renderItemCustomizer()}
@@ -465,8 +464,8 @@ function applyLanguage(){
  $("winnerCaption").textContent=["Resultado da sua roleta!","Your wheel result!","¡Resultado de tu ruleta!"][idx];
  $("weekRank").textContent=["Semana","Week","Semana"][idx];$("monthRank").textContent=["Mês","Month","Mes"][idx];$("historyNote").textContent=["Ranking desta roleta. Os dados ficam salvos somente neste aparelho.","This wheel’s ranking. Data is saved only on this device.","Clasificación de esta ruleta. Los datos se guardan solo en este dispositivo."][idx];$("openWheelRanking").textContent=["🏆 Ranking desta roleta","🏆 This wheel’s ranking","🏆 Ranking de esta ruleta"][idx];
 }
-function suspense(){if(!soundOn||volume<=0)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime;for(let i=0;i<18;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sawtooth";o.frequency.setValueAtTime(150+i*22,now+i*.19);o.frequency.exponentialRampToValueAtTime(500+i*28,now+i*.19+.17);g.gain.setValueAtTime(.0001,now+i*.19);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume*.045),now+i*.19+.035);g.gain.exponentialRampToValueAtTime(.0001,now+i*.19+.18);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.19);o.stop(now+i*.19+.2)}}catch(e){}}
-let lastWinnerIcon="🎉";
+function suspense(){}
+ let lastWinnerIcon="🎉";
 function spin(){
  if(busy||current.length<2)return;busy=true;$("spin").disabled=true;$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";
  const winnerIndex=Math.floor(Math.random()*current.length),slice=360/current.length,target=360-(winnerIndex*slice+slice/2);
@@ -549,6 +548,7 @@ function createCustomWheel(){
 function renderCustomWheels(){let root=$("categories");root.querySelectorAll("[data-custom]").forEach(x=>x.remove());customWheels.forEach((w,i)=>{const b=document.createElement("button");b.className="cat";b.dataset.custom=i;const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=w.name;small.textContent=lang==="en"?"Saved custom wheel":lang==="es"?"Ruleta personalizada guardada":"Roleta personalizada salva";b.append(strong,small);b.onclick=()=>{selectedCustomIndex=i;activePreset=-1;setOptions(w.items);$("options").value=w.items.join("\n");$("customWheelNameMain").value=w.name;openWheelScreen(w.name);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active")};root.appendChild(b)})}
 let bestOriginalOptions=[],bestFirstResult="",lastSingleEntryId=null,bestAdPending=false;
 function showBestRoundIntro(number){
+ playSoundPattern("countdown",0,false);
  const overlay=$("bestRoundOverlay");$("bestRoundNumber").textContent=String(number);$("bestRoundTitle").textContent=number===2?"SEGUNDA RODADA":"TERCEIRA RODADA";$("bestRoundHint").textContent="Prepare-se para o próximo giro!";
  overlay.classList.add("show");overlay.setAttribute("aria-hidden","false");
  return new Promise(resolve=>setTimeout(()=>{overlay.classList.remove("show");overlay.setAttribute("aria-hidden","true");setTimeout(resolve,350)},2300));
