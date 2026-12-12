@@ -65,6 +65,7 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
  .result.show #winner{font-size:clamp(24px,6vh,34px);margin:4px 0 8px}
  .result.show #winnerCaption{margin-bottom:8px}
 }
+body.has-admob-banner .app{padding-bottom:110px}
 </style>
 </head>
 <body><main class="app">
@@ -94,6 +95,7 @@ footer{text-align:center;color:#a9b7dc;font-size:12px;padding:17px 0 3px}
 <div class="modal-actions"><button class="secondary" id="closeStyleShop2">Fechar</button></div></section></div>
 <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle"><section class="modal"><div class="modal-head"><h2 id="historyTitle">🏆 Ranking</h2><button class="close" id="closeHistory" aria-label="Fechar">✕</button></div><div class="row"><button class="small" id="weekRank">Semana</button><button class="small secondary" id="monthRank">Mês</button></div><div id="rankingContent" style="margin-top:14px"></div><p class="hint" id="historyNote" style="margin-top:14px">Ranking desta roleta. Os dados ficam salvos somente neste aparelho.</p></section></div>
 <div class="modal-backdrop" id="rewardTestModal" role="dialog" aria-modal="true" aria-labelledby="rewardTestTitle"><section class="modal"><div class="modal-head"><h2 id="rewardTestTitle">🎬 Anúncio recompensado de teste</h2><button class="close" id="rewardCancelTop" aria-label="Fechar">✕</button></div><div style="padding:18px;border-radius:18px;background:linear-gradient(145deg,#294b8e,#111f49);text-align:center;margin:12px 0"><div style="font-size:48px">🎁</div><strong id="rewardTestMessage">Demonstração de anúncio</strong><p class="hint" id="rewardTestDisclaimer">Este é um anúncio simulado para testar o desbloqueio. Nenhum anúncio real será exibido.</p></div><div class="modal-actions"><button class="secondary" id="rewardCancel">Cancelar</button><button id="rewardComplete">Concluir teste e desbloquear</button></div></section></div>
+<script src="./admob-bridge.js"></script>
 <script>
 const presets=[
 {name:{pt:"Que vamos comer hoje?",en:"What to eat today?",es:"¿Qué vamos a comer hoy?"},desc:{pt:"Decida o cardápio",en:"Choose your meal",es:"Elige el menú"},items:{pt:["Pizza","Hambúrguer","Comida japonesa","Pastel","Lasanha","Tacos"],en:["Pizza","Burger","Japanese food","Pastry","Lasagna","Tacos"],es:["Pizza","Hamburguesa","Comida japonesa","Empanada","Lasaña","Tacos"]}},
@@ -413,7 +415,7 @@ function foodSvg(id){const shapes={pizza:'<path d="M16 24L84 24 56 88Q50 98 44 8
 }
 function setOptions(items){const cleaned=items.map(x=>x.trim()).filter(Boolean).slice(0,30);if(cleaned.length<2){alert(words[lang].min);return false}current=cleaned;$("options").value=current.join("\n");$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";rotation=0;canvas.style.transition="none";canvas.style.transform="rotate(0deg)";draw();renderItemCustomizer();return true}
 function isTruthOrDare(){return activePreset===4;}function openWheelScreen(title){$("homeScreen").style.display="none";$("wheelScreen").style.display="block";$("activeWheelTitle").textContent=title||"Roleta";selectedWheelTitle=title||"Roleta";bestMode=false;$("bestOfThree").style.display=isTruthOrDare()?"none":"block";$("openWheelRanking").style.display=isTruthOrDare()?"none":"inline-flex";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";renderItemCustomizer();window.scrollTo(0,0)}
-function backHome(){ $("wheelScreen").style.display="none";$("homeScreen").style.display="block";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";window.scrollTo(0,0)}
+function backHome(){ $("wheelScreen").style.display="none";$("homeScreen").style.display="block";$("wheelOptionsEditor").style.display="none";$("result").classList.remove("show");$("truthDareResult").style.display="none";$("truthDareResult").textContent="";window.scrollTo(0,0);if(window.AcrioAdMob&&window.AcrioAdMob.isNative()){let n=Number(localStorage.getItem("giraInterstitialCount")||0)+1;localStorage.setItem("giraInterstitialCount",String(n));if(n%3===0)window.AcrioAdMob.showInterstitial().catch(e=>console.warn("Interstitial indisponível",e));}}
 function renderCats(){const root=$("categories");root.innerHTML="";presets.forEach((p,i)=>{const b=document.createElement("button");b.className="cat";const strong=document.createElement("b"),small=document.createElement("small");strong.textContent=p.name[lang];small.textContent=p.desc[lang];b.append(strong,small);b.onclick=()=>{activePreset=i;selectedCustomIndex=-1;setOptions(p.items[lang]);$("options").value=current.join("\n");openWheelScreen(p.name[lang]);root.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));b.classList.add("active");beep(520)};root.appendChild(b)});renderCustomWheels()}
 function applyLanguage(){
  const t=words[lang],idx=lang==="en"?1:lang==="es"?2:0;document.documentElement.lang=lang==="pt"?"pt-BR":lang;
@@ -513,7 +515,19 @@ $("saveSettings").onclick=()=>{soundOn=$("soundToggle").checked;volume=Number($(
 try{const saved=JSON.parse(localStorage.getItem("giraSettings")||"null");if(saved){lang=saved.lang||"pt";$("language").value=lang;$("fontSize").value=saved.font||"1";document.documentElement.style.setProperty("--scale",$("fontSize").value);soundOn=saved.soundOn!==false;volume=Number(saved.volume??.5);$("soundToggle").checked=soundOn;$("volume").value=volume;}}catch(e){}
 
 let pendingRewardAction=null;
-function rewardTestGate(onComplete){pendingRewardAction=onComplete;$("rewardTestModal").classList.add("open")}
+function rewardTestGate(onComplete){
+ if(window.AcrioAdMob&&window.AcrioAdMob.isNative()){
+  const button=$("createWheel");if(button)button.disabled=true;
+  window.AcrioAdMob.showRewarded().then(()=>{
+   if(typeof onComplete==="function")onComplete();
+  }).catch(err=>{
+   console.warn("Anúncio recompensado não concluído",err);
+   alert(lang==="en"?"The test ad could not be completed. Please try again.":lang==="es"?"No se pudo completar el anuncio de prueba. Inténtalo de nuevo.":"O anúncio de teste não foi concluído ou não carregou. Tente novamente.");
+  }).finally(()=>{if(button)button.disabled=false});
+  return;
+ }
+ pendingRewardAction=onComplete;$("rewardTestModal").classList.add("open");
+}
 function closeRewardTest(){$("rewardTestModal").classList.remove("open");pendingRewardAction=null}
 $("rewardCancel").onclick=closeRewardTest;$("rewardCancelTop").onclick=closeRewardTest;
 $("rewardTestModal").addEventListener("click",e=>{if(e.target===$("rewardTestModal"))closeRewardTest()});
@@ -580,4 +594,5 @@ $("openWheelRanking").onclick=openWheelRanking;$("closeHistory").onclick=closeHi
 $("createWheel").onclick=createCustomWheel;
 $("bestOfThree").onclick=startBestOfThree;
 applyLanguage();renderCats();renderStyleShop();setOptions(presets[0].items[lang]);
+if(window.AcrioAdMob){window.AcrioAdMob.start().then(active=>{if(active){document.body.classList.add("has-admob-banner");const slot=document.querySelector(".ad-slot");if(slot)slot.style.display="none";}}).catch(err=>console.warn("AdMob não inicializado",err));}
 </script></body></html>
