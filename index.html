@@ -380,28 +380,80 @@ function itemStoreKey(){return "wheel:"+((selectedCustomIndex>=0)?"custom"+selec
 function unlockedFood(){let u=[];try{u=JSON.parse(localStorage.getItem("giraIconUnlocked")||"[]")}catch(e){}return iconCatalog.filter(x=>x.free||u.includes(x.id))}
 function saveWheelIcon(label,id){const d=itemStore(),key=itemStoreKey();d[key]=d[key]||{};d[key][label]={icon:id};localStorage.setItem("giraItemSettings",JSON.stringify(d));draw();renderItemCustomizer()}
 function renderItemCustomizer(){
- const root=$("itemCustomizerList");if(!root)return;root.innerHTML="";const saved=itemStore(),key=itemStoreKey(),unlocked=unlockedFood(),unlockedIds=new Set(unlocked.map(x=>x.id));
- current.forEach(label=>{
-  const row=document.createElement("div"),title=document.createElement("strong"),selected=document.createElement("div"),groupsRoot=document.createElement("div");
-  row.className="item-custom-row";title.textContent=label;
-  const chosen=iconCatalog.find(x=>x.id===((saved[key]||{})[label]||{}).icon);
-  selected.className="emoji-selected";selected.textContent="Figurinha selecionada: "+(chosen?chosen.symbol+" "+chosen.name:"Nenhuma");
-  const clear=document.createElement("button");clear.type="button";clear.className="emoji-clear";clear.textContent="Sem figurinha";clear.onclick=()=>saveWheelIcon(label,"");
-  groupsRoot.className="emoji-categories";
-  [...new Set(iconCatalog.map(x=>x.category))].forEach(category=>{
-   const section=document.createElement("section"),heading=document.createElement("h4"),grid=document.createElement("div");
-   section.className="emoji-category";heading.textContent=category;grid.className="emoji-grid";
-   iconCatalog.filter(x=>x.category===category).forEach(item=>{
-    const isUnlocked=unlockedIds.has(item.id),btn=document.createElement("button");
-    btn.type="button";btn.className="emoji-choice"+(isUnlocked?"":" locked")+((((saved[key]||{})[label]||{}).icon===item.id)?" selected":"");
-    btn.title=item.name+(isUnlocked?"":" · assistir anúncio para desbloquear");
-    btn.innerHTML="<span>"+item.symbol+"</span>"+(isUnlocked?"":"<small>🔒</small>");
-    btn.onclick=()=>{if(isUnlocked){saveWheelIcon(label,item.id);return}rewardTestGate(()=>{let u=[];try{u=JSON.parse(localStorage.getItem("giraIconUnlocked")||"[]")}catch(e){}if(!u.includes(item.id))u.push(item.id);localStorage.setItem("giraIconUnlocked",JSON.stringify(u));saveWheelIcon(label,item.id)})};
+ const root=$("itemCustomizerList");if(!root)return;root.innerHTML="";
+ const saved=itemStore(),key=itemStoreKey();
+ let pickerLabel="";
+ let pickerModal=document.getElementById("itemIconPickerModal");
+ if(!pickerModal){
+  pickerModal=document.createElement("div");pickerModal.id="itemIconPickerModal";pickerModal.className="modal-backdrop";
+  pickerModal.innerHTML='<section class="modal" role="dialog" aria-modal="true" aria-labelledby="itemIconPickerTitle"><div class="modal-head"><h2 id="itemIconPickerTitle">Escolher ícone</h2><button type="button" class="close" id="closeItemIconPicker" aria-label="Fechar">✕</button></div><p class="hint" id="itemIconPickerFor"></p><div class="field"><label for="itemIconCategory">Categoria</label><select id="itemIconCategory" class="sound-select"></select></div><div class="emoji-grid" id="itemIconPickerGrid"></div></section>';
+  document.body.appendChild(pickerModal);
+  pickerModal.querySelector("#closeItemIconPicker").onclick=()=>pickerModal.classList.remove("open");
+  pickerModal.addEventListener("click",e=>{if(e.target===pickerModal)pickerModal.classList.remove("open")});
+ }
+ function saveIcon(label,id){
+  const data=itemStore();data[key]=data[key]||{};
+  if(id)data[key][label]={...(data[key][label]||{}),icon:id};
+  else if(data[key][label]){delete data[key][label].icon;if(!Object.keys(data[key][label]).length)delete data[key][label]}
+  localStorage.setItem("giraItemSettings",JSON.stringify(data));draw();renderItemCustomizer();
+ }
+ function openPicker(label){
+  pickerLabel=label;
+  const currentSaved=((itemStore()[key]||{})[label]||{}).icon||"";
+  const selected=iconCatalog.find(x=>x.id===currentSaved);
+  pickerModal.querySelector("#itemIconPickerFor").textContent="Escolha um ícone para: "+label+(selected?" · Atual: "+selected.symbol:"");
+  const categorySelect=pickerModal.querySelector("#itemIconCategory");
+  const categories=[...new Set(iconCatalog.map(x=>x.category))];
+  categorySelect.innerHTML="";
+  categories.forEach((category,i)=>{const o=document.createElement("option");o.value=category;o.textContent=category;categorySelect.append(o)});
+  const grid=pickerModal.querySelector("#itemIconPickerGrid");
+  function renderPickerCategory(){
+   grid.innerHTML="";
+   const unlocked=unlockedFood(),unlockedIds=new Set(unlocked.map(x=>x.id));
+   iconCatalog.filter(x=>x.category===categorySelect.value).forEach(item=>{
+    const owned=unlockedIds.has(item.id),btn=document.createElement("button");
+    btn.type="button";btn.className="emoji-choice"+(owned?"":" locked")+(currentSaved===item.id?" selected":"");
+    btn.title=item.name+(owned?"":" · assistir anúncio para desbloquear");
+    btn.innerHTML="<span>"+item.symbol+"</span>"+(owned?"":"<small>🔒</small>");
+    btn.onclick=()=>{
+     const choose=()=>{let ids=[];try{ids=JSON.parse(localStorage.getItem("giraIconUnlocked")||"[]")}catch(e){}if(!Array.isArray(ids))ids=[];if(!ids.includes(item.id)){ids.push(item.id);localStorage.setItem("giraIconUnlocked",JSON.stringify(ids))}pickerModal.classList.remove("open");saveIcon(pickerLabel,item.id)};
+     if(owned){pickerModal.classList.remove("open");saveIcon(pickerLabel,item.id)}else rewardTestGate(choose);
+    };
     grid.append(btn);
    });
-   section.append(heading,grid);groupsRoot.append(section);
-  });
-  row.append(title,selected,clear,groupsRoot);root.append(row);
+  }
+  categorySelect.onchange=renderPickerCategory;
+  renderPickerCategory();pickerModal.classList.add("open");
+ }
+ current.forEach((label,index)=>{
+  const row=document.createElement("div"),nameWrap=document.createElement("div"),nameInput=document.createElement("input"),rename=document.createElement("button"),selected=document.createElement("div"),actions=document.createElement("div"),choose=document.createElement("button"),clear=document.createElement("button");
+  row.className="item-custom-row";
+  nameWrap.style.cssText="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px";
+  nameInput.type="text";nameInput.value=label;nameInput.maxLength=60;nameInput.setAttribute("aria-label","Nome da opção "+(index+1));
+  nameInput.style.cssText="flex:1;min-width:150px;padding:11px;border-radius:10px;background:#0d1d45;color:white;border:1px solid #637bb4;font:inherit";
+  rename.type="button";rename.className="small";rename.textContent="Salvar nome";
+  rename.onclick=()=>{
+   const next=nameInput.value.trim();if(!next){alert("Digite um nome para esta opção.");return}
+   if(next===label)return;
+   const values=current.slice();values[index]=next;
+   const data=itemStore();data[key]=data[key]||{};
+   if(data[key][label]){data[key][next]=data[key][label];delete data[key][label]}
+   localStorage.setItem("giraItemSettings",JSON.stringify(data));
+   if(selectedCustomIndex>=0&&customWheels[selectedCustomIndex]){
+    customWheels[selectedCustomIndex].items=values;localStorage.setItem("giraCustomWheels",JSON.stringify(customWheels));
+   }else if(activePreset>=0){
+    presets[activePreset].items[lang]=values;savedPresetOptions[activePreset]=presets[activePreset].items;localStorage.setItem("giraPresetOptions",JSON.stringify(savedPresetOptions));
+   }
+   setOptions(values);if(selectedCustomIndex>=0){$("activeWheelTitle").textContent=customWheels[selectedCustomIndex].name;selectedWheelTitle=customWheels[selectedCustomIndex].name}
+   renderCustomWheels();
+  };
+  nameWrap.append(nameInput,rename);
+  const chosen=iconCatalog.find(x=>x.id===((saved[key]||{})[label]||{}).icon);
+  selected.className="emoji-selected";selected.textContent="Ícone selecionado: "+(chosen?chosen.symbol+" "+chosen.name:"Nenhum");
+  actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px";
+  choose.type="button";choose.className="small secondary";choose.textContent="✦ Escolher ícone";choose.onclick=()=>openPicker(label);
+  clear.type="button";clear.className="emoji-clear";clear.textContent="Sem ícone";clear.onclick=()=>saveIcon(label,"");
+  actions.append(choose,clear);row.append(nameWrap,selected,actions);root.append(row);
  });
 }
 function foodSvg(id){const shapes={pizza:'<path d="M16 24L84 24 56 88Q50 98 44 88Z" fill="#e7a43d" stroke="#a45b27" stroke-width="4"/><path d="M23 28L77 28 54 79Z" fill="#f9d65c"/><g fill="#d94d3e"><circle cx="43" cy="43" r="6"/><circle cx="61" cy="56" r="6"/><circle cx="47" cy="68" r="5"/></g>',sushi:'<rect x="12" y="28" width="76" height="46" rx="18" fill="#263b37"/><rect x="19" y="34" width="62" height="34" rx="14" fill="#fff"/><ellipse cx="50" cy="51" rx="23" ry="12" fill="#ef9869"/>',burger:'<path d="M14 47Q18 12 50 15Q82 12 86 47Z" fill="#dfa34e"/><path d="M17 49H83L76 61H24Z" fill="#70b45c"/><rect x="20" y="59" width="60" height="13" rx="6" fill="#82432d"/><path d="M20 73Q50 91 80 73Z" fill="#e5a24b"/>',temaki:'<path d="M18 22H82L58 88Q50 100 42 88Z" fill="#263b35"/><path d="M25 29H75L55 77Q50 83 45 77Z" fill="#f0d08b"/><path d="M28 29Q50 9 72 29" fill="#72b46c"/>',ramen:'<path d="M13 43Q50 58 87 43L78 81Q50 95 22 81Z" fill="#df7057"/><ellipse cx="50" cy="43" rx="37" ry="15" fill="#fff0c8"/><path d="M24 42Q40 22 54 42T79 42" stroke="#e5b64e" stroke-width="6" fill="none"/>',cake:'<path d="M17 43H83V82Q50 96 17 82Z" fill="#f18ba0"/><path d="M17 43Q33 28 50 43Q67 28 83 43" fill="#fff0dc"/><path d="M50 20V36" stroke="#fff" stroke-width="4"/>',ice:'<path d="M30 53H70L55 91Q50 98 45 91Z" fill="#c88b55"/><circle cx="38" cy="44" r="19" fill="#f29ca9"/><circle cx="62" cy="44" r="19" fill="#9b83d5"/><circle cx="50" cy="27" r="17" fill="#f3d36c"/>',fries:'<path d="M25 39L34 10 44 39 53 8 62 39 73 15 79 43" stroke="#e7b943" stroke-width="8" fill="none"/><path d="M20 42H80L72 88H28Z" fill="#e65d57"/>',taco:'<path d="M13 61Q22 14 50 18Q78 14 87 61Q50 84 13 61Z" fill="#e5ad49"/><path d="M22 57Q50 31 78 57" stroke="#70b45c" stroke-width="10" fill="none"/>',donut:'<circle cx="50" cy="50" r="36" fill="#c88b55"/><circle cx="50" cy="50" r="24" fill="#f18eaf"/><circle cx="50" cy="50" r="9" fill="#fff0d2"/>',hotdog:'<rect x="10" y="32" width="80" height="38" rx="19" fill="#e8b65f"/><rect x="19" y="39" width="62" height="24" rx="12" fill="#a64d37"/><path d="M22 46Q50 32 78 47" stroke="#f0d04e" stroke-width="5" fill="none"/>'};return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fff0c8"/>'+(shapes[id]||shapes.pizza)+'</svg>'}function foodData(id){return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(foodSvg(id))}function draw(){
