@@ -8,7 +8,6 @@ Aplicativo de roleta de decisões da ACRIO INNOVATION.
 - Resultado em destaque na tela com compartilhamento nativo.
 - Interface mobile com tipografia ampliada e identidade visual renovada.
 - Configurações de idioma (português, inglês e espanhol).
-- Ajuste do tamanho do texto.
 - Efeitos sonoros com controle liga/desliga e volume.
 - Compartilhamento do resultado.
 - Banner visual identificado como anúncio de teste.
