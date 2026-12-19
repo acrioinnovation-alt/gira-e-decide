@@ -189,7 +189,7 @@ jobs:
               }
           }
           """
-          p.write_text(p.read_text(encoding='utf-8') + '\\n' + signing, encoding='utf-8')
+          p.write_text(p.read_text(encoding='utf-8') + '\n' + signing, encoding='utf-8')
           PY
       - name: Gerar Android App Bundle assinado
         working-directory: android
