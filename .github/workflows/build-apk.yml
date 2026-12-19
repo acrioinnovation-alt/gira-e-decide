@@ -143,6 +143,18 @@ jobs:
           assert check.get(ns+'roundIcon')=='@drawable/ic_launcher'
           print('Ícone adaptativo, legado e manifesto validados.')
           PY
+      - name: Configurar espelho Maven para evitar limite temporário do Maven Central
+        run: |
+          cat > "$RUNNER_TEMP/maven-mirror.init.gradle" <<'EOF'
+          allprojects {
+              repositories {
+                  maven {
+                      name = "GoogleMavenCentralMirror"
+                      url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+              }
+          }
+          EOF
       - name: Preparar chave de assinatura
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -185,7 +197,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease
+        run: ./gradlew --init-script "$RUNNER_TEMP/maven-mirror.init.gradle" bundleRelease --no-daemon
       - name: Disponibilizar AAB
         uses: actions/upload-artifact@v4
         with:
