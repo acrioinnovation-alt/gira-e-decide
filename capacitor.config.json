@@ -1,5 +1,5 @@
 {
-  "appId": "com.acrioinnovation.giraedecide",
+  "appId": "com.acrio.giraedecide",
   "appName": "Gira e Decide",
   "webDir": "www",
   "server": { "androidScheme": "https" }
