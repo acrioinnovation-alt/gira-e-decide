@@ -50,6 +50,28 @@ jobs:
         run: npx cap add android
       - name: Sincronizar aplicativo
         run: npx cap sync android
+      - name: Ajustar SDK mínimo exigido pela Google Play
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('android/variables.gradle')
+          if p.exists():
+              s = p.read_text(encoding='utf-8')
+              import re
+              s2, n = re.subn(r'(minSdkVersion\\s*=\\s*)\\d+', r'\\g<1>24', s, count=1)
+              if n == 0:
+                  raise SystemExit('minSdkVersion não encontrado em android/variables.gradle')
+              p.write_text(s2, encoding='utf-8')
+          else:
+              p = Path('android/app/build.gradle')
+              s = p.read_text(encoding='utf-8')
+              import re
+              s2, n = re.subn(r'(minSdkVersion\\s+)[0-9]+', r'\\g<1>24', s, count=1)
+              if n == 0:
+                  raise SystemExit('minSdkVersion não encontrado em android/app/build.gradle')
+              p.write_text(s2, encoding='utf-8')
+          print('SDK mínimo ajustado para 24.')
+          PY
       - name: Configurar ID de teste do AdMob no Android
         run: |
           python - <<'PY'
