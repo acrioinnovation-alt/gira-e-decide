@@ -82,13 +82,13 @@ jobs:
           if not p.exists():
               raise SystemExit('Arquivo android/app/build.gradle não encontrado')
           source = p.read_text(encoding='utf-8')
-          match = re.search(r'(defaultConfig\\s*\\{)(.*?)(\\n\\s*\\})', source, flags=re.S)
+          match = re.search(r'(defaultConfig\s*\{)(.*?)(\n\s*\})', source, flags=re.S)
           if not match:
               raise SystemExit('Bloco defaultConfig não encontrado em android/app/build.gradle')
           body = match.group(2)
-          body = re.sub(r'^\\s*versionCode\\s+[^\\n]+\\n?', '', body, flags=re.M)
-          body = re.sub(r'^\\s*versionName\\s+[^\\n]+\\n?', '', body, flags=re.M)
-          body = '\\n            versionCode 2\\n            versionName "1.0.1"' + body
+          body = re.sub(r'^\s*versionCode\s+[^\n]+\n?', '', body, flags=re.M)
+          body = re.sub(r'^\s*versionName\s+[^\n]+\n?', '', body, flags=re.M)
+          body = '\n            versionCode 2\n            versionName "1.0.1"' + body
           source = source[:match.start()] + match.group(1) + body + match.group(3) + source[match.end():]
           p.write_text(source, encoding='utf-8')
           print('Android versionCode=2 e versionName=1.0.1 configurados.')
