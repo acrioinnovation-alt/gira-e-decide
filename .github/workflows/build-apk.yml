@@ -54,17 +54,23 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          import re
           p = Path('android/variables.gradle')
           if not p.exists():
               raise SystemExit('Arquivo android/variables.gradle não encontrado após sincronização do Capacitor')
-          s = p.read_text(encoding='utf-8')
-          for key, value in [('minSdkVersion', 24), ('compileSdkVersion', 36), ('targetSdkVersion', 36)]:
-              pattern = rf'(?m)^(\s*{key}\s*=\s*)\d+'
-              s, count = re.subn(pattern, rf'\g<1>{value}', s, count=1)
-              if count != 1:
-                  raise SystemExit(f'{key} não encontrado no android/variables.gradle')
-          p.write_text(s, encoding='utf-8')
+          lines = p.read_text(encoding='utf-8').splitlines()
+          values = {'minSdkVersion': 24, 'compileSdkVersion': 36, 'targetSdkVersion': 36}
+          found = set()
+          for i, line in enumerate(lines):
+              stripped = line.strip()
+              for key, value in values.items():
+                  if stripped.startswith(key) and '=' in stripped:
+                      prefix = line.split('=', 1)[0]
+                      lines[i] = prefix + '= ' + str(value)
+                      found.add(key)
+          missing = set(values) - found
+          if missing:
+              raise SystemExit('Configurações não encontradas em android/variables.gradle: ' + ', '.join(sorted(missing)) + '\nConteúdo atual:\n' + '\n'.join(lines))
+          p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
           print('SDK mínimo 24, compile SDK 36 e target SDK 36 configurados.')
           PY
       - name: Configurar ID de teste do AdMob no Android
