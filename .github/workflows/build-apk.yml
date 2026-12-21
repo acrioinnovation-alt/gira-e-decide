@@ -60,8 +60,8 @@ jobs:
               raise SystemExit('Arquivo android/variables.gradle não encontrado após sincronização do Capacitor')
           s = p.read_text(encoding='utf-8')
           for key, value in [('minSdkVersion', 24), ('compileSdkVersion', 36), ('targetSdkVersion', 36)]:
-              pattern = rf'(?m)^(\\s*{key}\\s*=\\s*)\\d+'
-              s, count = re.subn(pattern, rf'\\g<1>{value}', s, count=1)
+              pattern = rf'(?m)^(\s*{key}\s*=\s*)\d+'
+              s, count = re.subn(pattern, rf'\g<1>{value}', s, count=1)
               if count != 1:
                   raise SystemExit(f'{key} não encontrado no android/variables.gradle')
           p.write_text(s, encoding='utf-8')
