@@ -58,7 +58,7 @@ jobs:
           if p.exists():
               s = p.read_text(encoding='utf-8')
               import re
-              s2, n = re.subn(r'(minSdkVersion\s*=\s*)\\d+', r'\g<1>24', s, count=1)
+              s2, n = re.subn(r'(minSdkVersion\s*=\s*)\d+', r'\g<1>24', s, count=1)
               if n == 0:
                   raise SystemExit('minSdkVersion não encontrado em android/variables.gradle')
               p.write_text(s2, encoding='utf-8')
